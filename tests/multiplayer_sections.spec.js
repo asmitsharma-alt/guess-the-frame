@@ -197,7 +197,7 @@ test.describe('Multiplayer Mode: Section Loading & Gameplay Reliability', () => 
     expect(clientResult.ansDialogueQuote).toContain(hostResult.expectedQuote);
   });
 
-  test('Section 3 (Guess The Eye): Loads crop photo, changes placeholder to celebrity name, and reveals full celebrity photo on finish', async ({ page }) => {
+  test('Section 3 (Guess the Eye): Loads crop photo, changes placeholder to celebrity name, and reveals full celebrity photo on finish', async ({ page }) => {
     const eyeResult = await page.evaluate(async () => {
       MultiplayerEngine.selectedAvatarForModal = 'aman';
       MultiplayerEngine.confirmCreateRoom();
@@ -210,7 +210,7 @@ test.describe('Multiplayer Mode: Section Loading & Gameplay Reliability', () => 
       ];
 
       const s3 = GS.sections.find(s => s.id === 3);
-      const eyeItem = { ...s3.frames[0], sectionName: 'Guess the Eye', sectionId: 3 };
+      const eyeItem = { ...s3.frames[0], sectionName: s3.name, sectionId: 3 };
       MultiplayerEngine.currentPlaylist = [eyeItem];
       MultiplayerEngine.hostSettings = { rounds: 1, timer: 30 };
 
@@ -229,7 +229,7 @@ test.describe('Multiplayer Mode: Section Loading & Gameplay Reliability', () => 
       const eyeCropImg = document.querySelector('#imageContainer img.eye-image');
       const dialogueVisible = document.getElementById('frameDialogue')?.classList.contains('visible');
 
-      // Client guesses celebrity correctly
+      // Client guesses the celebrity correctly
       MultiplayerEngine.validateAndProcessGuess({
         playerId: 'client_amish',
         playerName: 'AMISH',
@@ -266,6 +266,7 @@ test.describe('Multiplayer Mode: Section Loading & Gameplay Reliability', () => 
         secName,
         chatPlaceholder,
         hasCropImg: !!eyeCropImg,
+        expectedCrop: eyeItem.content,
         cropSrc: eyeCropImg ? decodeURIComponent(eyeCropImg.src) : null,
         dialogueVisible,
         ansTitle,
@@ -292,7 +293,7 @@ test.describe('Multiplayer Mode: Section Loading & Gameplay Reliability', () => 
     expect(eyeResult.isCardAtBottom).toBe(true);
   });
 
-  test('Seamless Section Transitions: Frames -> Dialogue -> Eyes sequence cleanly resets state and renders correct UI in multiplayer', async ({ page }) => {
+  test('Seamless Section Transitions: Frames -> Plot -> Eyes sequence cleanly resets state and renders correct UI in multiplayer', async ({ page }) => {
     const transitions = await page.evaluate(async () => {
       MultiplayerEngine.selectedAvatarForModal = 'aman';
       MultiplayerEngine.confirmCreateRoom();
@@ -308,7 +309,7 @@ test.describe('Multiplayer Mode: Section Loading & Gameplay Reliability', () => 
 
       MultiplayerEngine.currentPlaylist = [
         { ...s1.frames[0], sectionName: 'Guess the Frame', sectionId: 1 },
-        { ...s2.frames[0], sectionName: 'Guess the Dialogue', sectionId: 2 },
+        { ...s2.frames[0], sectionName: 'Guess the Plot', sectionId: 2 },
         { ...s3.frames[0], sectionName: 'Guess the Eye', sectionId: 3 }
       ];
 
@@ -398,7 +399,7 @@ test.describe('Multiplayer Mode: Section Loading & Gameplay Reliability', () => 
 
       const items = [
         { ...s1.frames[0], sectionName: 'Guess the Frame', sectionId: 1 },
-        { ...s2.frames[0], sectionName: 'Guess the Dialogue', sectionId: 2 },
+        { ...s2.frames[0], sectionName: 'Guess the Plot', sectionId: 2 },
         { ...s3.frames[0], sectionName: 'Guess the Eye', sectionId: 3 }
       ];
 

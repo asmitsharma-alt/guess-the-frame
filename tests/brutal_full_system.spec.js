@@ -59,7 +59,7 @@ test.describe('BRUTAL FULL SYSTEM TEST SUITE: Every Feature, Button, Logic, Conn
     const qrInLobby = page.locator('#playerLobbyScreen button:has-text("QR CODE")');
     expect(await qrInLobby.count()).toBe(0);
 
-    // 1.4 Rounds +/- Button Boundary Testing (Default is 40 total = 20 frames + 10 eyes + 10 dialogue)
+    // 1.4 Rounds +/- Button Boundary Testing (Default is 40 total = 20 frames + 10 eyes + 10 plot)
     const initialRounds = await page.evaluate(() => MultiplayerEngine.hostSettings.rounds);
     expect(initialRounds).toBe(40);
 
@@ -83,13 +83,13 @@ test.describe('BRUTAL FULL SYSTEM TEST SUITE: Every Feature, Button, Logic, Conn
       PlayerLobby.adjustRounds('frames', -100);
       return MultiplayerEngine.hostSettings.rounds;
     });
-    expect(clampedLower).toBe(20); // 0 frames + 10 eyes + 10 dialogue
+    expect(clampedLower).toBe(20); // 0 frames + 10 eyes + 10 plot
 
     const clampedUpper = await page.evaluate(() => {
       PlayerLobby.adjustRounds('frames', 100);
       return MultiplayerEngine.hostSettings.rounds;
     });
-    expect(clampedUpper).toBe(40); // 20 frames + 10 eyes + 10 dialogue
+    expect(clampedUpper).toBe(40); // 20 frames + 10 eyes + 10 plot
 
     // 1.5 Timer +/- 1s Precision & Rapid Clicking Stress Test
     const initialTimer = await page.evaluate(() => MultiplayerEngine.hostSettings.timer);
@@ -503,7 +503,7 @@ test.describe('BRUTAL FULL SYSTEM TEST SUITE: Every Feature, Button, Logic, Conn
 
     await expect(page.locator('#playerLobbyScreen')).toBeVisible();
 
-    // Verify lobby state is fresh: exactly 1 player, 20 max rounds, 30s timer
+    // Verify lobby state is fresh: exactly 1 player, 40 max rounds, 20s timer
     const lobbyPlayers = await page.evaluate(() => GS.players);
     expect(lobbyPlayers.length).toBe(1);
     expect(lobbyPlayers[0].name).toContain('FreshHost');

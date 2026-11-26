@@ -6,21 +6,22 @@ test.describe("Asset & Frame Loading Reliability", () => {
     await page.waitForLoadState("domcontentloaded");
   });
 
-  test("Core movie frames in Section 1 contains all 34 frames and resolve over HTTP 200", async ({ page, request }) => {
-    const frames = await page.evaluate(() => {
-      const s1 = GS.sections.find(s => s.id === 1);
-      return s1 ? s1.frames.map(f => f.content) : [];
-    });
+  test("Movie frames, eye close-ups, and eye reveal stills load from both site bundles", async ({ page, request }) => {
+    const media = await page.evaluate(() => GS.sections.flatMap(section =>
+      section.frames.flatMap(frame => [frame.content, frame.revealContent].filter(Boolean))
+    ));
+    expect(new Set(media).size).toBe(40);
 
-    expect(frames.length).toBeGreaterThanOrEqual(20);
-
-    for (const framePath of frames) {
-      const response = await request.get("/" + encodeURI(framePath));
-      expect(response.status(), "Frame failed to load: " + framePath).toBe(200);
+    for (const prefix of ["/", "/sites/guess-the-frame/"]) {
+      for (const path of media) {
+        const response = await request.get(prefix + encodeURI(path));
+        expect(response.status(), "Image failed to load: " + path).toBe(200);
+        expect(response.headers()["content-type"]).toContain("image/webp");
+      }
     }
   });
 
-  test("All 3 Sections (Frames, Dialogue, Eyes) are active and populated", async ({ page }) => {
+  test("All 3 Sections (Frames, Plot, Eyes) are active and populated", async ({ page }) => {
     const sections = await page.evaluate(() => GS.sections);
     expect(sections.length).toBe(3);
     expect(sections[0].id).toBe(1);

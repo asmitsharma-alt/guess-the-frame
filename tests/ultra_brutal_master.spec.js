@@ -86,7 +86,7 @@ test.describe('ULTRA BRUTAL MASTER TEST SUITE — Every Button, Feature, Logic &
     const qrBtn = page.locator('#playerLobbyScreen button:has-text("QR CODE")');
     expect(await qrBtn.count()).toBe(0);
 
-    // Default rounds: MUST be 40 (20 frames + 10 dialogue + 10 eyes)
+    // Default rounds: MUST be 40 (20 frames + 10 plot + 10 eyes)
     const initRounds = await page.evaluate(() => MultiplayerEngine.hostSettings.rounds);
     expect(initRounds).toBe(40);
 
@@ -366,7 +366,7 @@ test.describe('ULTRA BRUTAL MASTER TEST SUITE — Every Button, Feature, Logic &
     const skipBtn = page.locator('#hfbSkipBtn');
     if (await skipBtn.count() > 0) {
       await skipBtn.click();
-      expect(await page.evaluate(() => MultiplayerEngine.isRoundFinished)).toBe(true);
+      await expect.poll(() => page.evaluate(() => MultiplayerEngine.isRoundFinished)).toBe(true);
     }
 
     // 4.3 End Match & Winner Screen

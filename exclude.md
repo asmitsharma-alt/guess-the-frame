@@ -1,6 +1,18 @@
 # Excluded Movies - Guess the Movie by Plot
 
 ## Current Roster
+- Andhadhun (2018)
+- Shutter Island (2010)
+- Zindagi Na Milegi Dobara (2011)
+- Whiplash (2014)
+- Hera Pheri (2000)
+- Arrival (2016)
+- A Wednesday! (2008)
+- Oldboy (2003)
+- Taare Zameen Par (2007)
+- Catch Me If You Can (2002)
+
+## Previous Roster
 - 3 Idiots (2009)
 - Inception (2010)
 - Tumbbad (2018)
@@ -11,8 +23,6 @@
 - Fight Club (1999)
 - Lagaan (2001)
 - The Prestige (2006)
-
-## Previous Roster
 - Satya (1998)
 - Dangal (2016)
 - Swades (2004)

@@ -62,7 +62,7 @@ test.describe('Heavy Multiplayer Stress & Load Testing', () => {
     expect(updatedSettings.timer).toBe(35);
   });
 
-  test('Match playlist samples exclusively from 34 movie frames with zero dialogue/eye entries', async ({ page }) => {
+  test('Match playlist samples exclusively from 20 movie frames with zero dialogue/eye entries', async ({ page }) => {
     await page.goto('/');
     await page.waitForLoadState('domcontentloaded');
 
@@ -72,24 +72,25 @@ test.describe('Heavy Multiplayer Stress & Load Testing', () => {
       MultiplayerEngine.hostSettings = {
         category: 'frames',
         categories: ['frames'],
-        roundsByMode: { frames: 10, eyes: 0, dialogue: 0 },
-        rounds: 10,
+        roundsByMode: { frames: 20, eyes: 0, dialogue: 0 },
+        rounds: 20,
         timer: 30
       };
 
       // Populate players so startMatch proceeds
       GS.players = [
-        { id: MultiplayerEngine.playerId, name: 'AMAN', avatar: 'aman', loaded: true, score: 0 },
-        { id: 'p2', name: 'AMISH', avatar: 'amish', loaded: true, score: 0 }
+        { id: MultiplayerEngine.playerId, name: 'AMAN', avatar: 'aman', loaded: true, loadProgress: 100, score: 0 },
+        { id: 'p2', name: 'AMISH', avatar: 'amish', loaded: true, loadProgress: 100, score: 0 }
       ];
       GS.framesLoaded = true;
+      LobbyAssets.status = { ready: true, progress: 100, failed: false };
 
       MultiplayerEngine.startMatch();
       return MultiplayerEngine.currentPlaylist;
     });
 
     expect(playlist).toBeDefined();
-    expect(playlist.length).toBe(10);
+    expect(playlist.length).toBe(20);
 
     // Verify 100% of playlist items are Movie Frames from Section 1
     for (let i = 0; i < playlist.length; i++) {

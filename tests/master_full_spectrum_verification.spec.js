@@ -11,6 +11,7 @@ test.describe('ULTRA-COMPREHENSIVE MASTER TEST: Every Feature, Button, Logic, Sy
   // 1. ALL BUTTONS & UI CONTROLS ON EVERY SCREEN
   // ════════════════════════════════════════════════════════════════════════════
   test('BUTTONS: Exhaustive test of all buttons, modals, pickers, and navigation', async ({ page }) => {
+    test.setTimeout(75000);
     // 1.1 Home Screen Buttons
     const createBtn = page.locator('.h-card-create');
     const joinBtn = page.locator('.h-card-join');
@@ -109,9 +110,9 @@ test.describe('ULTRA-COMPREHENSIVE MASTER TEST: Every Feature, Button, Logic, Sy
       expect(code.length).toBe(4);
     }
 
-    // 1.5 Host Start Match transitions directly to Game Arena
+    // 1.5 Host Start Match plays the intro before opening the Game Arena
     await page.locator('#lobbyStartBtn').click();
-    await expect(page.locator('#gameScreen')).toHaveClass(/active/);
+    await expect(page.locator('#gameScreen')).toHaveClass(/active/, { timeout: 40000 });
 
     // 1.6 Game Arena Buttons: Hint, Pause/Resume, Skip, Chat, End Match
     const hintBtn = page.locator('#hfbHintBtn');
@@ -135,7 +136,7 @@ test.describe('ULTRA-COMPREHENSIVE MASTER TEST: Every Feature, Button, Logic, Sy
 
     // Test Skip Round button
     await skipBtn.click();
-    expect(await page.evaluate(() => MultiplayerEngine.isRoundFinished)).toBe(true);
+    await expect.poll(() => page.evaluate(() => MultiplayerEngine.isRoundFinished)).toBe(true);
 
     // 1.7 Winner Page Buttons: Play Again, Rematch, Return to Lobby
     await page.evaluate(() => {

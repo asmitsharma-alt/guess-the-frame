@@ -30,8 +30,8 @@ test.describe('Mid-Game Leave and Rejoin Score Restoration & Persistence Engine'
 
     // 3. Host starts match
     await hostPage.locator('#lobbyStartBtn').click();
-    await expect(hostPage.locator('#gameScreen')).toBeVisible({ timeout: 20000 });
-    await expect(playerPage.locator('#gameScreen')).toBeVisible({ timeout: 20000 });
+    await expect(hostPage.locator('#gameScreen')).toBeVisible({ timeout: 40000 });
+    await expect(playerPage.locator('#gameScreen')).toBeVisible({ timeout: 40000 });
 
     // 4. PlayerBeta scores 10 points by answering the frame
     const currentAnswer = await hostPage.evaluate(() => {
@@ -134,8 +134,8 @@ test.describe('Mid-Game Leave and Rejoin Score Restoration & Persistence Engine'
 
     // 3. Host starts match
     await hostPage.locator('#lobbyStartBtn').click();
-    await expect(hostPage.locator('#gameScreen')).toBeVisible({ timeout: 20000 });
-    await expect(playerPage.locator('#gameScreen')).toBeVisible({ timeout: 20000 });
+    await expect(hostPage.locator('#gameScreen')).toBeVisible({ timeout: 40000 });
+    await expect(playerPage.locator('#gameScreen')).toBeVisible({ timeout: 40000 });
 
     // 4. HostAlpha scores 10 points
     const currentAnswer = await hostPage.evaluate(() => {

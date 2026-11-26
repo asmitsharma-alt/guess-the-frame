@@ -1,16 +1,12 @@
 const { test, expect } = require('@playwright/test');
 
-test('Verify character roles (Batman, Spiderman) are rejected and only real actor names are accepted', async ({ page }) => {
+test('Legacy celebrity rounds accept actor names and aliases', async ({ page }) => {
   await page.goto('/');
   await page.waitForLoadState('domcontentloaded');
 
   const validationResults = await page.evaluate(() => {
-    // Get Section 3 (Guess the Eye)
-    const section3 = GS.sections.find(s => s.id === 3 || s.name === 'Guess the Eye');
-    if (!section3) return { error: 'Section 3 not found' };
-
-    const tomFrame = section3.frames.find(f => f.answer === 'TOM HANKS');
-    const sandraFrame = section3.frames.find(f => f.answer === 'SANDRA BULLOCK');
+    const tomFrame = { answer: 'TOM HANKS', aliases: ['HANKS'] };
+    const sandraFrame = { answer: 'SANDRA BULLOCK', aliases: ['BULLOCK', 'SANDRA'] };
 
     const checkMatch = (guess, frame) => {
       const matchPrimary = FuzzyMatcher.isMatch(guess, frame.answer);

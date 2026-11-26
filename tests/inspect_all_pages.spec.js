@@ -131,7 +131,7 @@ test.describe('FULL APPLICATION PAGE & SCREEN INSPECTOR', () => {
     // ──────────────────────────────────────────────────────────────────────────
     await page.locator('#lobbyStartBtn').click();
     const gameScreen = page.locator('#gameScreen');
-    await expect(gameScreen).toBeVisible();
+    await expect(gameScreen).toBeVisible({ timeout: 40000 });
 
     // Verify host bar, canvas, chat, leaderboard
     await expect(page.locator('#hostFloatingBar')).toBeVisible();

@@ -10,8 +10,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,700;0,9..40,800;0,9..40,900;1,9..40,400&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet">
-  <link rel="preload" as="image" href="bg/guess_the_frame.webp" type="image/webp" fetchpriority="high">
-  <link rel="preload" as="image" href="bg/cinema_bg.webp" type="image/webp">
+  <link rel="preload" as="image" href="bg/guess-the-frame-vi.webp" type="image/webp" fetchpriority="high">
+  <link rel="preload" as="image" href="bg/neon-miami-collage.webp" type="image/webp">
   <title>Guess The Frame </title>
   <meta name="description" content="Play Scoopcast Guess The Frame - The ultimate multiplayer movie frame trivia party game. Challenge your friends in real-time to guess iconic cinema frames!">
   <meta name="keywords" content="scoopcast, guess the frame, movie trivia, film frame guessing game, cinema party game, scoopcast live, asmit">
@@ -59,6 +59,7 @@
     }
 
     :root {
+      --screen-background: url('bg/cinema_bg.webp');
       /* ── CLAYMORPHISM PALETTE (light pastel) ── */
       --bg-dark: #e9e4ff;
       --bg-light: #ffe9f3;
@@ -86,8 +87,12 @@
       --clay-accent-2: #a06bd6;
     }
 
+    :root:has(#homeScreen.active) {
+      --screen-background: url('bg/neon-miami-collage.webp');
+    }
+
     html, body {
-      background: #F4EEDC url('bg/cinema_bg.webp') no-repeat center center fixed !important;
+      background: #F4EEDC var(--screen-background) no-repeat center center fixed !important;
       background-size: cover !important;
       -webkit-background-size: cover !important;
       overflow-x: hidden !important;
@@ -8112,7 +8117,7 @@
       left: -10px !important;
       width: calc(100vw + 20px) !important;
       height: calc(100vh + 20px) !important;
-      background: #F4EEDC url('bg/cinema_bg.webp') no-repeat center center !important;
+      background: #F4EEDC var(--screen-background) no-repeat center center !important;
       background-size: cover !important;
       -webkit-background-size: cover !important;
       filter: blur(3.5px) saturate(0.92) brightness(0.96) !important;
@@ -8136,6 +8141,18 @@
       background: radial-gradient(circle at 50% 48%, rgba(255, 253, 245, 0.65) 0%, rgba(255, 253, 245, 0.35) 45%, rgba(20, 20, 20, 0.18) 100%) !important;
       z-index: 0 !important;
       pointer-events: none !important;
+    }
+
+    body:has(#homeScreen.active) .bg-backdrop {
+      inset: 0 !important;
+      width: 100% !important;
+      height: 100% !important;
+      filter: none !important;
+      transform: none !important;
+    }
+
+    body:has(#homeScreen.active) .bg-focus-scrim {
+      background: radial-gradient(ellipse at 50% 48%, rgba(21, 9, 33, 0.42), rgba(21, 9, 33, 0.08) 76%) !important;
     }
 
     #app {
@@ -12005,6 +12022,20 @@
     }
 
     /* Main Modal Card */
+    #winnerScreen.active {
+      justify-content: flex-start !important;
+      overflow-y: auto !important;
+    }
+    .cw-winner-layout {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      flex: 0 0 auto;
+      gap: 20px;
+      width: 100%;
+      max-width: 1040px;
+      margin: auto;
+    }
     .comic-winner-card {
       width: 100%;
       max-width: 1040px;
@@ -12129,7 +12160,9 @@
       display: flex;
       flex-direction: column;
       justify-content: flex-end;
+      gap: 12px;
       height: 100%;
+      min-width: 0;
     }
     .cw-msg-card {
       background: #FFFFFF;
@@ -12139,10 +12172,76 @@
       padding: 12px 14px 12px;
       display: flex;
       flex-direction: column;
-      height: 254px;
       box-sizing: border-box;
-      overflow-y: auto;
-      scrollbar-width: thin;
+    }
+    .cw-vish-card {
+      flex: 0 0 auto;
+      width: min(100%, 452px);
+      box-sizing: border-box;
+      background: #ffd95e;
+      border: 3.5px solid #111827;
+      border-radius: 16px;
+      box-shadow: 5px 6px 0 #111827;
+      padding: 7px;
+    }
+    .cw-vish-card h2 {
+      margin: 0;
+      padding: 2px 4px 8px;
+      color: #111827;
+      font: 900 18px/1.15 'Space Grotesk', 'DM Sans', sans-serif;
+      letter-spacing: .8px;
+      text-transform: uppercase;
+    }
+    .cw-vish-card video {
+      display: block;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      border: 2px solid #111827;
+      border-radius: 9px;
+      background: #111827;
+    }
+    @media (min-width: 1200px) and (max-height: 890px) {
+      .cw-winner-layout {
+        flex-direction: row;
+        max-width: 1514px;
+      }
+      .cw-winner-layout .comic-winner-card {
+        flex: 1 1 auto;
+        min-width: 0;
+      }
+    }
+    @media (min-width: 1200px) and (min-height: 891px) and (max-height: 935px) {
+      .cw-winner-layout .comic-winner-card {
+        height: min(584px, calc(100dvh - 350px));
+      }
+    }
+    @media (max-width: 768px), (max-width: 1199px) and (max-height: 950px), (min-width: 1200px) and (max-height: 890px) {
+      .cw-winner-layout .cw-vish-card {
+        order: -1;
+      }
+    }
+    @media (min-width: 861px) and (max-width: 1090px), (min-width: 1200px) and (max-height: 890px) {
+      .cw-winner-layout .cw-center-stage-grid {
+        grid-template-columns: minmax(112px, 1fr) auto minmax(128px, 1.1fr);
+        gap: 12px;
+      }
+      .cw-winner-layout .cw-stage-section {
+        gap: 10px;
+      }
+      .cw-winner-layout .runner-blue,
+      .cw-winner-layout .runner-orange {
+        width: clamp(92px, 8.2vw, 144px);
+      }
+      .cw-winner-layout .runner-gold {
+        width: clamp(112px, 10vw, 172px);
+      }
+      .cw-winner-layout .cw-credits-pill-bar {
+        flex-wrap: wrap;
+        padding-inline: 12px;
+      }
+      .cw-winner-layout .cw-credit-names {
+        white-space: normal;
+      }
     }
     .cw-info-header {
       display: flex;
@@ -13940,6 +14039,33 @@
       }
     }
 
+    #matchIntroScreen.active {
+      position: fixed !important;
+      inset: 0;
+      height: 100dvh;
+      min-height: 0 !important;
+      z-index: 100000000;
+      align-items: center;
+      justify-content: center;
+      background: #000;
+      isolation: isolate;
+    }
+    body.in-match-intro > :not(#matchIntroScreen) { display: none !important; }
+    #matchIntroVideo { width: 100%; height: 100%; object-fit: cover; }
+    #matchIntroCountdown {
+      position: absolute;
+      display: grid;
+      place-items: center;
+      min-width: 1.9em;
+      min-height: 1.9em;
+      border: 1px solid #f3c6e1;
+      border-radius: 0.25em;
+      color: #fff;
+      background: rgba(24, 7, 35, 0.88);
+      font: 900 clamp(2rem, 5vw, 3rem)/1 system-ui, sans-serif;
+      font-variant-numeric: tabular-nums;
+    }
+    #matchIntroCountdown[hidden] { display: none; }
   </style>
   <!-- Appwrite Web SDK & QRCode for Online Multiplayer -->
   <script src="https://cdn.jsdelivr.net/npm/appwrite@14.0.1"></script>
@@ -13948,6 +14074,12 @@
 </head>
 
 <body>
+  <section id="matchIntroScreen" class="screen" aria-label="Match intro">
+    <video id="matchIntroVideo" playsinline preload="none" tabindex="0"
+      aria-label="Guess the Frame intro. Activate for fullscreen and sound."
+      onclick="MatchIntro.activate(event)" onkeydown="MatchIntro.activate(event)"></video>
+    <span id="matchIntroCountdown" role="status" aria-label="Seconds until round one" hidden></span>
+  </section>
   <svg style="display: none;">
     <defs>
       <symbol id="icon-clipboard-list" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
@@ -14293,8 +14425,8 @@
       <!-- Hero Logo Image -->
       <h1 class="h-hero m-0 p-0 leading-none">
         <picture>
-          <source srcset="bg/guess_the_frame.webp" type="image/webp">
-          <img src="bg/guess_the_frame.webp" alt="Guess The Frame by Asmit" class="h-logo-img" decoding="async" fetchpriority="high" loading="eager" />
+          <source srcset="bg/guess-the-frame-vi.webp" type="image/webp">
+          <img src="bg/guess-the-frame-vi.webp" alt="Guess The Frame VI" class="h-logo-img" decoding="async" fetchpriority="high" loading="eager" />
         </picture>
       </h1>
 
@@ -15229,6 +15361,7 @@
           <div id="winnerScreen" class="screen">
     <div class="comic-confetti-layer" id="confettiBox" aria-hidden="true"></div>
 
+    <div class="cw-winner-layout">
     <div class="comic-winner-card">
       
       <!-- Corner Accent Polygons from Mockup -->
@@ -15309,7 +15442,7 @@
               <span>MESSAGE</span>
             </div>
             <p class="cw-info-text">
-              Umeed hai ki aap sabhi ko game khelne mein maza aaya hoga! Scoopcast ki audience se suggestions bhi chahiye ki hum aur kaun-se sections ya naye ideas add kar sakte hain. Aap apne suggestions comment section mein zaroor share karein.Aur Discord par achhe-achhe memes bhi share karein—jo memes humein pasand aayenge, unhe hum website par bhi add karenge.
+              Umeed hai ki aap sabko game khelne mein maza aaya hoga. Milte hain agle hafte!
             </p>
           </div>
         </div>
@@ -15448,6 +15581,12 @@
       </div>
 
     </div><!-- /.comic-winner-card -->
+
+      <section class="cw-vish-card" aria-labelledby="vishExposedTitle">
+        <h2 id="vishExposedTitle">Vish Exposed</h2>
+        <video id="winnerVishVideo" src="media/vish-exposed.mp4" poster="media/vish-exposed.webp" aria-labelledby="vishExposedTitle" controls playsinline preload="none"></video>
+      </section>
+    </div><!-- /.cw-winner-layout -->
 
 <!-- Left QR Code box removed per user request -->
 
@@ -15847,6 +15986,7 @@
           'TIE_BREAKER_TRIGGER',
           'GAME_OVER_BROADCAST',
           'HOST_HEARTBEAT',
+          'HOST_CLOCK_SYNC',
           'REJOIN_SYNC_STATE'
         ];
 
@@ -16224,12 +16364,6 @@
         this._originalPlayers = GS.players.map(p => ({ ...p }));
         this.render();
         UI.showScreen('playerLobbyScreen');
-        if (GS.framesLoaded || GS.players.length === 1) {
-          UI.updateLoadProgress(100, 'lobby');
-        } else {
-          UI.updateLoadProgress(0, 'lobby');
-          FrameDisplay.preloadAll(p => UI.updateLoadProgress(p, 'lobby'));
-        }
       },
       render() {
         this.renderPlayers();
@@ -16256,6 +16390,9 @@
             const safeName = SecurityUtil.escapeHtml(p.name || `Player ${i+1}`);
             const isMe = (MultiplayerEngine.isHost ? (p.isHost || p.id === MultiplayerEngine.playerId || i === 0) : (p.id === MultiplayerEngine.playerId || p.name === MultiplayerEngine.playerName));
             const canRemove = MultiplayerEngine.isHost && GS.players.length > 1 && !p.isHost && p.id !== MultiplayerEngine.playerId;
+            const ready = MultiplayerEngine.isLobbyPlayerReady(p);
+            const assets = p.id === MultiplayerEngine.playerId ? LobbyAssets.status : { progress: p.loadProgress, failed: p.loadFailed };
+            const status = ready ? '✅ READY' : assets.failed ? '↻ RETRYING ASSETS…' : `⏳ LOADING (${Number(assets.progress) || 0}%)…`;
 
             return `
               <div class="bg-surface border-4 border-on-surface p-4 flex flex-col items-center justify-center relative neo-shadow rounded-xl transform transition-transform hover:-translate-y-1">
@@ -16291,8 +16428,8 @@
                     ${safeName}
                   </div>
                 `}
-                <div class="mt-2.5 ${p.loaded ? 'bg-[#86EFAC] text-[#14532D]' : 'bg-[#FEF08A] text-[#854D0E]'} border-2 border-on-surface px-2.5 py-0.5 rounded-full font-label-bold text-[10px] uppercase font-black flex items-center gap-1 shadow-[2px_2px_0px_0px_rgba(0,0,0,1)]">
-                  ${p.loaded ? '<span>✅ READY</span>' : `<span>⏳ LOADING (${p.loadProgress || 0}%)...</span>`}
+                <div class="mt-2.5 ${ready ? 'bg-[#86EFAC] text-[#14532D]' : 'bg-[#FEF08A] text-[#854D0E]'} border-2 border-on-surface px-2.5 py-0.5 rounded-full font-label-bold text-[10px] uppercase font-black flex items-center gap-1 shadow-[2px_2px_0px_0px_rgba(0,0,0,1)]">
+                  <span>${status}</span>
                 </div>
               </div>
             `;
@@ -16418,12 +16555,12 @@
           const estMins = Math.max(1, Math.ceil((totalR * ((settings.timer || 20) + 5)) / 60));
           infoDuration.textContent = `~ ${estMins} Min`;
         }
-        const readyCount = GS.players.filter(p => p.loaded === true || GS.framesLoaded).length;
+        const readyCount = GS.players.filter(p => MultiplayerEngine.isLobbyPlayerReady(p)).length;
         if (infoReady) infoReady.textContent = `${readyCount} / ${GS.players.length || 1}`;
 
         // Update Start Buttons - ONLY enabled when EVERY player's assets are 100% loaded!
         const isHost = MultiplayerEngine.isHost;
-        const allLoaded = GS.players.length >= 1 && (GS.framesLoaded || GS.players.every(p => p.loaded === true));
+        const allLoaded = MultiplayerEngine.areLobbyAssetsReady();
         const canStart = isHost && allLoaded;
 
         [startBtn, mobileStartBtn].forEach(btn => {
@@ -16675,7 +16812,7 @@
 
       start() {
         if (MultiplayerEngine.isHost) {
-          MultiplayerEngine.startMatch();
+          MultiplayerEngine.startMatch({ showIntro: true });
         }
       },
 
@@ -17050,54 +17187,54 @@
       sections: [
         {
           id: 1, name: 'Guess the Frame', icon: '<svg class="svg-icon"><use href="#icon-film" /></svg>', collapsed: false, frames: [
-            { type: "image", content: "GUESSTHEFRAME/99 (2009).webp", answer: "99", year: "2009", aliases: ["NINETY NINE"] },
-            { type: "image", content: "GUESSTHEFRAME/A Story of Derry (2026).webp", answer: "A STORY OF DERRY", year: "2026", aliases: ["STORY OF DERRY", "DERRY"] },
-            { type: "image", content: "GUESSTHEFRAME/After Hours (1985).webp", answer: "AFTER HOURS", year: "1985" },
-            { type: "image", content: "GUESSTHEFRAME/Blade Runner 2049 (2017).webp", answer: "BLADE RUNNER 2049", year: "2017", aliases: ["BLADE RUNNER", "BR 2049", "BR2049"] },
-            { type: "image", content: "GUESSTHEFRAME/Challengers (2024).webp", answer: "CHALLENGERS", year: "2024" },
-            { type: "image", content: "GUESSTHEFRAME/Dhindora (2021).webp", answer: "DHINDORA", year: "2021" },
-            { type: "image", content: "GUESSTHEFRAME/Hacksaw Ridge (2016).webp", answer: "HACKSAW RIDGE", year: "2016" },
-            { type: "image", content: "GUESSTHEFRAME/High and Low (1963).webp", answer: "HIGH AND LOW", year: "1963", aliases: ["TENGOKU TO JIGOKU"] },
-            { type: "image", content: "GUESSTHEFRAME/Life of Pi (2012).webp", answer: "LIFE OF PI", year: "2012" },
-            { type: "image", content: "GUESSTHEFRAME/Logan (2017).webp", answer: "LOGAN", year: "2017", aliases: ["WOLVERINE"] },
-            { type: "image", content: "GUESSTHEFRAME/Possible Love (2026).webp", answer: "POSSIBLE LOVE", year: "2026" },
-            { type: "image", content: "GUESSTHEFRAME/Pride & Prejudice (2005).webp", answer: "PRIDE & PREJUDICE", year: "2005", aliases: ["PRIDE AND PREJUDICE"] },
-            { type: "image", content: "GUESSTHEFRAME/Rush Hour (1998).webp", answer: "RUSH HOUR", year: "1998", aliases: ["RUSH HOUR 1"] },
-            { type: "image", content: "GUESSTHEFRAME/Sicario (2015).webp", answer: "SICARIO", year: "2015" },
-            { type: "image", content: "GUESSTHEFRAME/Soul (2020).webp", answer: "SOUL", year: "2020" },
-            { type: "image", content: "GUESSTHEFRAME/The Batman (2022).webp", answer: "THE BATMAN", year: "2022", aliases: ["BATMAN", "BATMAN 2022"] },
-            { type: "image", content: "GUESSTHEFRAME/The Brutalist (2024).webp", answer: "THE BRUTALIST", year: "2024", aliases: ["BRUTALIST"] },
-            { type: "image", content: "GUESSTHEFRAME/The Darjeeling Limited (2007).webp", answer: "THE DARJEELING LIMITED", year: "2007", aliases: ["DARJEELING LIMITED"] },
-            { type: "image", content: "GUESSTHEFRAME/The Girl with the Dragon Tattoo (2011).webp", answer: "THE GIRL WITH THE DRAGON TATTOO", year: "2011", aliases: ["GIRL WITH THE DRAGON TATTOO"] },
-            { type: "image", content: "GUESSTHEFRAME/The Worst Person in the World (2021).webp", answer: "THE WORST PERSON IN THE WORLD", year: "2021", aliases: ["WORST PERSON IN THE WORLD"] }
+            { type: "image", content: "GUESSTHEFRAME/Apur sansar.webp", answer: "APUR SANSAR", year: "1959", aliases: ["THE WORLD OF APU", "APUR SHONGSHAR"] },
+            { type: "image", content: "GUESSTHEFRAME/Barfi.webp", answer: "BARFI!", year: "2012", aliases: ["BARFI", "BARFEE"] },
+            { type: "image", content: "GUESSTHEFRAME/Billu Barber.webp", answer: "BILLU BARBER", year: "2009", aliases: ["BILLU"] },
+            { type: "image", content: "GUESSTHEFRAME/English Vinglish (2012).webp", answer: "ENGLISH VINGLISH", year: "2012" },
+            { type: "image", content: "GUESSTHEFRAME/Fjord (2026).webp", answer: "FJORD", year: "2026" },
+            { type: "image", content: "GUESSTHEFRAME/Gangs of New York (2002).webp", answer: "GANGS OF NEW YORK", year: "2002" },
+            { type: "image", content: "GUESSTHEFRAME/Mardaani (2014).webp", answer: "MARDAANI", year: "2014", aliases: ["MARDANI", "MARDAANI 1"] },
+            { type: "image", content: "GUESSTHEFRAME/Minnal murli.webp", answer: "MINNAL MURALI", year: "2021", aliases: ["MINNAL MURLI"] },
+            { type: "image", content: "GUESSTHEFRAME/Mother! (2017).webp", answer: "MOTHER!", year: "2017", aliases: ["MOTHER"] },
+            { type: "image", content: "GUESSTHEFRAME/No smoking,.webp", answer: "NO SMOKING", year: "2007" },
+            { type: "image", content: "GUESSTHEFRAME/Paris, Texas (1984).webp", answer: "PARIS, TEXAS", year: "1984", aliases: ["PARIS TEXAS"] },
+            { type: "image", content: "GUESSTHEFRAME/Rajasaab.webp", answer: "THE RAJA SAAB", year: "2026", aliases: ["RAJASAAB", "RAJA SAAB"] },
+            { type: "image", content: "GUESSTHEFRAME/Sinners (2025).webp", answer: "SINNERS", year: "2025" },
+            { type: "image", content: "GUESSTHEFRAME/Surya the Soldier (2018).webp", answer: "SURYA THE SOLDIER", year: "2018", aliases: ["NAA PERU SURYA", "NAA PERU SURYA NAA ILLU INDIA", "NA PERU SURYA"] },
+            { type: "image", content: "GUESSTHEFRAME/Tenet (2020).webp", answer: "TENET", year: "2020" },
+            { type: "image", content: "GUESSTHEFRAME/The Devil Wears Prada (2006).webp", answer: "THE DEVIL WEARS PRADA", year: "2006", aliases: ["DEVIL WEARS PRADA"] },
+            { type: "image", content: "GUESSTHEFRAME/The Green Knight (2021).webp", answer: "THE GREEN KNIGHT", year: "2021", aliases: ["GREEN KNIGHT"] },
+            { type: "image", content: "GUESSTHEFRAME/The Social Reckoning (2026).webp", answer: "THE SOCIAL RECKONING", year: "2026", aliases: ["SOCIAL RECKONING"] },
+            { type: "image", content: "GUESSTHEFRAME/They call him og.webp", answer: "THEY CALL HIM OG", year: "2025", aliases: ["OG"] },
+            { type: "image", content: "GUESSTHEFRAME/You Can See Everything (2026).webp", answer: "YOU CAN SEE EVERYTHING", year: "2026" }
           ]
         },
         {
           id: 2, name: 'Guess the Plot', icon: '<svg class="svg-icon"><use href="#icon-book-open" /></svg>', collapsed: false, frames: [
-            { type: 'plot', plot: "Two college friends embark on a road trip across India to find their eccentric, brilliant long-lost engineering roommate who challenged the rigid, rote educational system before vanishing on graduation day.", answer: "3 IDIOTS", year: "2009", aliases: ["THREE IDIOTS"] },
-            { type: 'plot', plot: "A skilled thief who steals corporate secrets through shared subconscious dream-architecture is offered a chance to erase his criminal past if he can accomplish the inverse task: planting an idea into the mind of a corporate heir.", answer: "INCEPTION", year: "2010", aliases: ["INCEPTION 2010"] },
-            { type: 'plot', plot: "Consumed by generational greed, a man repeatedly descends into the cursed subterranean womb of a decaying ancestral mansion to extract gold coins from an ancient demon goddess, risking a horrifying monstrous fate.", answer: "TUMBBAD", year: "2018", aliases: ["TUMBAD"] },
-            { type: 'plot', plot: "With Earth slowly dying from catastrophic crop blights and dust storms, a former NASA pilot leaves his children behind to navigate a newly appeared wormhole near Saturn in search of a habitable new world.", answer: "INTERSTELLAR", year: "2014", aliases: ["INTERSTELLAR 2014"] },
-            { type: 'plot', plot: "When the son of a high-ranking Inspector General mysteriously disappears after blackmailing a schoolgirl, her cinema-loving father crafts an airtight family alibi using fabricated receipts and deceptive optical recall.", answer: "DRISHYAM", year: "2015", aliases: ["DRISHYAM 1"] },
-            { type: 'plot', plot: "A disillusioned computer programmer and hacker discovers that everyday reality is a simulated dream-world created by sentient machines to harvest human bioelectricity, and joins an underground rebellion to fulfill a messianic prophecy.", answer: "THE MATRIX", year: "1999", aliases: ["MATRIX", "THE MATRIX 1"] },
-            { type: 'plot', plot: "Spanning three generations of a ruthless coal-mining family, a vengeance-driven patriarch and his sons fight bloody turf wars against an entrenched politician for control of extortion rackets in Dhanbad.", answer: "GANGS OF WASSEYPUR", year: "2012", aliases: ["GOW", "GANGS OF WASSEYPUR 1", "GANGS OF WASSEYPUR PART 1"] },
-            { type: 'plot', plot: "An insomniac corporate recall specialist looking for an escape from his hollow consumerist existence meets a charismatic soap salesman and starts an underground bare-knuckle fighting club that metastasizes into an anarchist movement.", answer: "FIGHT CLUB", displayAnswer: "***** ****", year: "1999", aliases: ["FIGHT CLUB 1999", "FIGHT CLUCB"] },
-            { type: 'plot', plot: "In Victorian-era India, residents of a drought-stricken village accept an arrogant British cantonment commander’s wager to play an unfamiliar game of cricket to cancel their crushing agricultural taxes for three years.", answer: "LAGAAN", year: "2001", aliases: ["LAGAAN: ONCE UPON A TIME IN INDIA"] },
-            { type: 'plot', plot: "Following a backstage tragedy in Victorian London, two former stage partners turn into bitter rivals, obsessively sacrificing their health, ethics, and sanity to outdo each other's teleportation illusions.", answer: "THE PRESTIGE", year: "2006", aliases: ["PRESTIGE"] }
+            { type: 'plot', plot: "A sighted pianist pretending to be blind for musical inspiration witnesses the murder of a retired film star—and must convince the killers he saw nothing while scrambling to survive their cover-up.", answer: "ANDHADHUN", displayAnswer: "Andhadhun", year: "2018", aliases: ["ANDHADHUN 2018"] },
+            { type: 'plot', plot: "In 1954, a troubled U.S. Marshal travels with his new partner to an isolated, storm-battered psychiatric facility off the Boston coast to investigate a vanished patient, suspecting the doctors are hiding dark human experiments.", answer: "SHUTTER ISLAND", displayAnswer: "Shutter Island", year: "2010", aliases: ["SHUTTER ISLAND 2010"] },
+            { type: 'plot', plot: "Three childhood friends reunite for a three-week bachelor road trip across Spain, where each must pick one extreme adventure sport for the group to conquer—forcing them to confront buried fears and fractured bonds.", answer: "ZINDAGI NA MILEGI DOBARA", displayAnswer: "Zindagi Na Milegi Dobara", year: "2011", aliases: ["ZNMD"] },
+            { type: 'plot', plot: "An ambitious young jazz drummer at an elite New York conservatory endures relentless psychological abuse from a tyrannical studio band conductor who hurls chairs and pushes students past bleeding limits in pursuit of greatness.", answer: "WHIPLASH", displayAnswer: "Whiplash", year: "2014", aliases: ["WHIPLASH 2014"] },
+            { type: 'plot', plot: "Two broke Mumbai tenants and their eccentric, debt-ridden landlord intercept a misdialed ransom call from a kidnapper—and hatch a chaotic scheme to double the demand and keep the reward themselves.", answer: "HERA PHERI", displayAnswer: "Hera Pheri", year: "2000", aliases: ["HERA PHERI 2000"] },
+            { type: 'plot', plot: "When twelve mysterious monolithic alien spacecraft hover above sites around the globe, the U.S. Army recruits a grieving linguistics professor to decode their circular written language before global tensions ignite into war.", answer: "ARRIVAL", displayAnswer: "Arrival", year: "2016", aliases: ["ARRIVAL 2016"] },
+            { type: 'plot', plot: "Hours before his retirement, a Mumbai police commissioner receives a chilling phone call from an anonymous man on a rooftop claiming he has planted bombs across the city unless four dangerous militants are freed within four hours.", answer: "A WEDNESDAY!", displayAnswer: "A Wednesday!", year: "2008", aliases: ["A WEDNESDAY", "A WEDNESDAY 2008"] },
+            { type: 'plot', plot: "Kidnapped off the street and locked inside a windowless hotel-style room for fifteen years without explanation, an ordinary businessman is suddenly freed with a wallet, a phone, and five days to uncover why.", answer: "OLDBOY", displayAnswer: "Oldboy", year: "2003", aliases: ["OLDBOY 2003"] },
+            { type: 'plot', plot: "An imaginative eight-year-old boy struggling with undiagnosed dyslexia is branded rebellious by his strict father and sent to boarding school, until an unconventional substitute art teacher uncovers his hidden gift.", answer: "TAARE ZAMEEN PAR", displayAnswer: "Taare Zameen Par", year: "2007", aliases: ["LIKE STARS ON EARTH", "TZP"] },
+            { type: 'plot', plot: "Before turning nineteen, a charming teenage runaway successfully poses as a commercial airline pilot, a supervising hospital doctor, and a state prosecutor—cashing millions in forged checks while a dogged FBI agent hunts him across continents.", answer: "CATCH ME IF YOU CAN", displayAnswer: "Catch Me If You Can", year: "2002", aliases: ["CATCH ME IF YOU CAN 2002"] }
           ]
         },
         {
           id: 3, name: 'Guess the Eye', icon: '<svg class="svg-icon"><use href="#icon-eye" /></svg>', collapsed: false, frames: [
-            { type: 'eye', content: 'GUESSTHEEYES/Astromard copy.webp', revealContent: 'GUESSTHEEYES/Astromard.webp', answer: 'ASTROMARD', displayAnswer: 'Astromard', year: '', aliases: ['AMISH', 'ASTROMARD'] },
-            { type: 'eye', content: 'GUESSTHEEYES/James Gunn copy.webp', revealContent: 'GUESSTHEEYES/James Gunn.webp', answer: 'JAMES GUNN', displayAnswer: 'James Gunn', year: '', aliases: ['GUNN'] },
-            { type: 'eye', content: 'GUESSTHEEYES/Kajal Aggarwal copy.webp', revealContent: 'GUESSTHEEYES/Kajal Aggarwal.webp', answer: 'KAJAL AGGARWAL', displayAnswer: 'Kajal Aggarwal', year: '', aliases: ['KAJAL AGARWAL', 'KAJAL'] },
-            { type: 'eye', content: 'GUESSTHEEYES/Kylie Jenner copy.webp', revealContent: 'GUESSTHEEYES/Kylie Jenner.webp', answer: 'KYLIE JENNER', displayAnswer: 'Kylie Jenner', year: '', aliases: ['KYLIE', 'JENNER'] },
-            { type: 'eye', content: 'GUESSTHEEYES/Monica Barbaro copy.webp', revealContent: 'GUESSTHEEYES/Monica Barbaro.webp', answer: 'MONICA BARBARO', displayAnswer: 'Monica Barbaro', year: '', aliases: ['BARBARO', 'MONICA'] },
-            { type: 'eye', content: 'GUESSTHEEYES/Penélope Cruz copy.webp', revealContent: 'GUESSTHEEYES/Penélope Cruz.webp', answer: 'PENELOPE CRUZ', displayAnswer: 'Penélope Cruz', year: '', aliases: ['PENELOPE', 'CRUZ', 'PENÉLOPE CRUZ', 'PENÉLOPE CRUZ'] },
-            { type: 'eye', content: 'GUESSTHEEYES/Sandra Bullock copy.webp', revealContent: 'GUESSTHEEYES/Sandra Bullock.webp', answer: 'SANDRA BULLOCK', displayAnswer: 'Sandra Bullock', year: '', aliases: ['BULLOCK', 'SANDRA'] },
-            { type: 'eye', content: 'GUESSTHEEYES/Shruti Haasan copy.webp', revealContent: 'GUESSTHEEYES/Shruti Haasan.webp', answer: 'SHRUTI HAASAN', displayAnswer: 'Shruti Haasan', year: '', aliases: ['SHRUTI HASAN', 'SHRUTI'] },
-            { type: 'eye', content: 'GUESSTHEEYES/Sonam Bajwa copy.webp', revealContent: 'GUESSTHEEYES/Sonam Bajwa.webp', answer: 'SONAM BAJWA', displayAnswer: 'Sonam Bajwa', year: '', aliases: ['BAJWA', 'SONAM'] },
-            { type: 'eye', content: 'GUESSTHEEYES/Tom Hanks copy.webp', revealContent: 'GUESSTHEEYES/Tom Hanks.webp', answer: 'TOM HANKS', displayAnswer: 'Tom Hanks', year: '', aliases: ['HANKS'] }
+            { type: 'eye', content: 'GUESSTHEEYES/Ananya Panday copy.webp', revealContent: 'GUESSTHEEYES/Ananya Panday.webp', answer: 'ANANYA PANDAY', displayAnswer: 'Ananya Panday', year: '', aliases: ['ANANYA', 'PANDAY', 'ANANYA PANDEY'] },
+            { type: 'eye', content: 'GUESSTHEEYES/Cailee Spaeny copy.webp', revealContent: 'GUESSTHEEYES/Cailee Spaeny.webp', answer: 'CAILEE SPAENY', displayAnswer: 'Cailee Spaeny', year: '', aliases: ['CAILEE', 'SPAENY'] },
+            { type: 'eye', content: 'GUESSTHEEYES/Chase Infiniti copy.webp', revealContent: 'GUESSTHEEYES/Chase Infiniti.webp', answer: 'CHASE INFINITI', displayAnswer: 'Chase Infiniti', year: '', aliases: ['CHASE', 'INFINITI'] },
+            { type: 'eye', content: 'GUESSTHEEYES/Eiza Gonza\u0301lez copy.webp', revealContent: 'GUESSTHEEYES/Eiza Gonza\u0301lez.webp', answer: 'EIZA GONZALEZ', displayAnswer: 'Eiza González', year: '', aliases: ['EIZA', 'GONZALEZ', 'EIZA GONZÁLEZ', 'EIZA GONZA\u0301LEZ'] },
+            { type: 'eye', content: 'GUESSTHEEYES/Ella Purnell copy.webp', revealContent: 'GUESSTHEEYES/Ella Purnell.webp', answer: 'ELLA PURNELL', displayAnswer: 'Ella Purnell', year: '', aliases: ['ELLA', 'PURNELL'] },
+            { type: 'eye', content: 'GUESSTHEEYES/Hailee Steinfeld copy.webp', revealContent: 'GUESSTHEEYES/Hailee Steinfeld.webp', answer: 'HAILEE STEINFELD', displayAnswer: 'Hailee Steinfeld', year: '', aliases: ['HAILEE', 'STEINFELD'] },
+            { type: 'eye', content: 'GUESSTHEEYES/Julianne Moore copy.webp', revealContent: 'GUESSTHEEYES/Julianne Moore.webp', answer: 'JULIANNE MOORE', displayAnswer: 'Julianne Moore', year: '', aliases: ['JULIANNE', 'MOORE'] },
+            { type: 'eye', content: 'GUESSTHEEYES/Robert Pattinson copy.webp', revealContent: 'GUESSTHEEYES/Robert Pattinson.webp', answer: 'ROBERT PATTINSON', displayAnswer: 'Robert Pattinson', year: '', aliases: ['ROBERT', 'PATTINSON', 'ROB PATTINSON'] },
+            { type: 'eye', content: 'GUESSTHEEYES/Sonakshi Sinha copy.webp', revealContent: 'GUESSTHEEYES/Sonakshi Sinha.webp', answer: 'SONAKSHI SINHA', displayAnswer: 'Sonakshi Sinha', year: '', aliases: ['SONAKSHI', 'SINHA'] },
+            { type: 'eye', content: 'GUESSTHEEYES/Tobey Maguire copy.webp', revealContent: 'GUESSTHEEYES/Tobey Maguire.webp', answer: 'TOBEY MAGUIRE', displayAnswer: 'Tobey Maguire', year: '', aliases: ['TOBEY', 'MAGUIRE'] }
           ]
         }
       ],
@@ -17369,60 +17506,70 @@
       /* Aliases and helper methods */
       stop() { this.clear(); },
       reset() { this.clear(); },
-      pause() {
-        if (GS.activeTimerId !== null) {
-          clearInterval(GS.activeTimerId);
-          GS.activeTimerId = null;
-        }
+      deadline: 0,
+      pausedMs: 0,
+      _expiration: null,
+      _onElapsed: null,
+      remainingMs() {
+        return this.deadline ? Math.max(0, this.deadline - Date.now()) : this.pausedMs;
       },
-      resume(cb) {
-        if (GS.timeRemaining > 0) {
-          this.startWithDuration(GS.timeRemaining, cb);
-        }
-      },
-      startWithDuration(duration, cb) {
+      pause(remainingMs = this.remainingMs()) {
+        const callback = this._onElapsed;
         this.clear();
-        GS.timeRemaining = duration;
-        const endTime = Date.now() + duration * 1000;
+        this.pausedMs = remainingMs;
+        this._onElapsed = callback;
+        GS.timeRemaining = Math.ceil(remainingMs / 1000);
+        const label = document.getElementById('timerTxt');
+        if (label) label.textContent = GS.timeRemaining;
+      },
+      resume(cb = this._onElapsed, deadline = Date.now() + this.pausedMs, duration = this.pausedMs / 1000) {
+        if (duration > 0) this.startWithDuration(duration, cb, deadline);
+      },
+      startWithDuration(duration, cb, deadline = Date.now() + duration * 1000) {
+        this.clear();
+        this.deadline = deadline;
+        this._onElapsed = cb;
+        GS.timeRemaining = Math.min(duration, Math.ceil(this.remainingMs() / 1000));
         const C = 2 * Math.PI * 42;
         const tp = document.getElementById('timerProg'), tt = document.getElementById('timerTxt'), tc = document.getElementById('timerCircle'), tl = document.getElementById('timerLbl');
         if (!tp || !tt || !tc) return;
-        tp.style.strokeDasharray = C; tp.style.strokeDashoffset = 0; tp.style.stroke = '#4ade80';
-        tt.textContent = duration; if (tl) tl.textContent = 'Time Remaining'; tc.classList.remove('t-pulse');
-        let last = duration;
-        const timerId = setInterval(() => {
-          if (GS.activeTimerId !== timerId) { clearInterval(timerId); return; }
-          GS.timeRemaining = Math.max(0, Math.ceil((endTime - Date.now()) / 1000));
+        tp.style.strokeDasharray = C;
+        if (tl) tl.textContent = 'Time Remaining';
+        let last = GS.timeRemaining;
+        const render = () => {
+          const remaining = this.remainingMs();
+          GS.timeRemaining = Math.min(duration, Math.ceil(remaining / 1000));
           if (GS.timeRemaining !== last) {
             if (GS.timeRemaining > 0) {
               GS.timeRemaining <= 5 ? SoundManager.playTickWarn() : SoundManager.playTick();
             }
             last = GS.timeRemaining;
           }
+          const fraction = Math.min(1, remaining / (duration * 1000));
+          const color = fraction > .5 ? '#4ade80' : fraction > .2 ? '#fbbf24' : '#ef4444';
           tt.textContent = GS.timeRemaining;
-          tp.style.strokeDashoffset = C * (1 - Math.max(0, endTime - Date.now()) / 1000 / duration);
-          let color = '#4ade80', pulse = false;
-          if (GS.timeRemaining > duration * .5) color = '#4ade80';
-          else if (GS.timeRemaining > duration * .2) color = '#fbbf24';
-          else { color = '#ef4444'; pulse = true; }
+          tp.style.strokeDashoffset = C * (1 - fraction);
           tp.style.stroke = color;
-          if (pulse) tc.classList.add('t-pulse'); else tc.classList.remove('t-pulse');
-          this._broadcastTick('main', GS.timeRemaining, duration, color, pulse);
-          if (GS.timeRemaining <= 0) {
-            this.clear();
-            tc.classList.remove('t-pulse');
-            tp.style.strokeDashoffset = C;
-            this._broadcastTick('main', 0, duration, '#ef4444', false);
-            if (cb) cb();
-          }
-        }, 100);
-        GS.activeTimerId = timerId;
+          tc.classList.toggle('t-pulse', fraction > 0 && fraction <= .2);
+        };
+        render();
+        GS.activeTimerId = setInterval(render, 100);
+        this._expiration = setTimeout(() => {
+          render();
+          this.clear();
+          if (cb) cb();
+        }, this.remainingMs());
       },
-      start(duration, cb) {
-        this.startWithDuration(duration || GS.settings.timerDuration || 20, cb);
+      start(duration, cb, deadline) {
+        this.startWithDuration(duration || GS.settings.timerDuration || 20, cb, deadline);
       },
 
       clear() {
+        clearTimeout(this._expiration);
+        this._expiration = null;
+        this._onElapsed = null;
+        this.deadline = 0;
+        this.pausedMs = 0;
         if (GS.activeTimerId !== null) { clearInterval(GS.activeTimerId); GS.activeTimerId = null; }
         // Also clear any stale timer IDs that leaked
         const tc = document.getElementById('timerCircle');
@@ -18710,6 +18857,186 @@
       }
     };
 
+    const MatchIntro = {
+      url: 'media/guess-the-frame-intro.mp4',
+      durationMs: 23934,
+      playbackGraceMs: 350,
+      countdownMs: 3000,
+      download: null,
+      objectUrl: null,
+      timer: null,
+      run: null,
+
+      get totalDurationMs() {
+        return this.durationMs + this.playbackGraceMs + this.countdownMs;
+      },
+
+      preload() {
+        if (!this.download) {
+          this.download = this.prepareVideo().catch(() => {
+            this.download = null;
+            return false;
+          });
+        }
+        return this.download;
+      },
+
+      async prepareVideo() {
+        const response = await fetch(this.url, { signal: AbortSignal.timeout(180000) });
+        if (!response.ok || response.status === 206) throw new Error('Incomplete intro download');
+        const blob = await response.blob();
+        if (this.run) throw new Error('Intro playback already started');
+        const video = document.getElementById('matchIntroVideo');
+        const source = URL.createObjectURL(blob);
+        try {
+          const listeners = new AbortController();
+          const timeout = setTimeout(() => listeners.abort(), 12000);
+          try {
+            await new Promise((resolve, reject) => {
+              const options = { once: true, signal: listeners.signal };
+              const fail = () => reject(new Error('Intro cannot play'));
+              listeners.signal.addEventListener('abort', fail, { once: true });
+              video.addEventListener('canplay', resolve, options);
+              video.addEventListener('error', fail, options);
+              video.preload = 'auto';
+              video.src = source;
+            });
+          } finally {
+            clearTimeout(timeout);
+            listeners.abort();
+          }
+          this.objectUrl = source;
+          return true;
+        } catch (error) {
+          URL.revokeObjectURL(source);
+          throw error;
+        }
+      },
+
+      show(localStartsAt, onFinish) {
+        this.stop();
+        this.preload();
+        const video = document.getElementById('matchIntroVideo');
+        const countdown = document.getElementById('matchIntroCountdown');
+        const source = this.objectUrl || this.url;
+        if (video.getAttribute('src') !== source) video.src = source;
+        const run = { localStartsAt, pending: false, blocked: false };
+        this.run = run;
+        video.muted = false;
+        UI.showScreen('matchIntroScreen');
+
+        const update = () => {
+          const elapsed = Date.now() - localStartsAt;
+          const remaining = this.totalDurationMs - elapsed;
+          if (remaining <= 0) {
+            video.pause();
+            if (onFinish()) return;
+          } else if (remaining <= this.countdownMs) {
+            const seconds = String(Math.ceil(remaining / 1000));
+            if (countdown.textContent !== seconds) countdown.textContent = seconds;
+            if (countdown.hidden) {
+              video.pause();
+              countdown.hidden = false;
+            }
+          } else if (elapsed >= 0) {
+            const target = Math.min(elapsed, this.durationMs) / 1000;
+            if (video.readyState >= 2 && !video.seeking && !video.ended &&
+                Math.abs(target - video.currentTime) > 0.3 && target < video.duration - 0.15) {
+              video.currentTime = target;
+            }
+            if (!video.error && video.paused && !video.ended && !run.pending && !run.blocked) {
+              run.pending = true;
+              video.play().catch(() => {
+                if (this.run !== run || video.error || !video.paused) return;
+                video.muted = true;
+                return video.play().catch(() => { run.blocked = true; });
+              }).finally(() => { run.pending = false; });
+            }
+          }
+          this.timer = setTimeout(update, elapsed < 0 ? Math.min(100, -elapsed) : 100);
+        };
+        update();
+      },
+
+      activate(event) {
+        if (event.type === 'keydown') {
+          if (event.key !== 'Enter' && event.key !== ' ') return;
+          event.preventDefault();
+          event.stopPropagation();
+        }
+        const run = this.run;
+        if (!run) return;
+        const video = event.currentTarget;
+        const screen = video.parentElement;
+        video.muted = false;
+        const elapsed = Date.now() - run.localStartsAt;
+        if (elapsed >= 0 && elapsed < this.durationMs && !video.ended) {
+          video.play().then(() => { run.blocked = false; }).catch(() => {
+            if (this.run === run) video.muted = true;
+          });
+        }
+        if (!document.fullscreenElement && screen.requestFullscreen) {
+          screen.requestFullscreen().then(() => {
+            if (this.run !== run && document.fullscreenElement === screen) return document.exitFullscreen();
+          }).catch(() => {});
+        }
+      },
+
+      stop() {
+        clearTimeout(this.timer);
+        this.run = null;
+        const video = document.getElementById('matchIntroVideo');
+        video.pause();
+        video.currentTime = 0;
+        const countdown = document.getElementById('matchIntroCountdown');
+        countdown.hidden = true;
+        countdown.textContent = '';
+        if (document.fullscreenElement === video.parentElement) document.exitFullscreen().catch(() => {});
+      }
+    };
+
+    const LobbyAssets = {
+      status: { ready: false, progress: 0, failed: false },
+      pending: null,
+      retryTimer: null,
+
+      preload() {
+        if (this.pending || this.status.ready) return;
+        clearTimeout(this.retryTimer);
+        let frameProgress = 0;
+        let introReady = false;
+        const reportProgress = () => {
+          const progress = Math.min(99, Math.floor(frameProgress * 0.75) + (introReady ? 25 : 0));
+          this.report({ ready: false, progress, failed: false });
+        };
+        const intro = MatchIntro.preload().then(ready => {
+          introReady = ready;
+          reportProgress();
+          return ready;
+        });
+        const frames = FrameDisplay.preloadAll(({ percent }) => {
+          frameProgress = percent;
+          reportProgress();
+        }).catch(() => false);
+        this.pending = Promise.all([intro, frames]).then(([videoReady, framesReady]) => {
+          const ready = videoReady && framesReady;
+          this.report({ ready, progress: ready ? 100 : this.status.progress, failed: !ready });
+          if (!ready && MultiplayerEngine.roomCode && !MultiplayerEngine.isMatchActive) {
+            this.retryTimer = setTimeout(() => {
+              if (MultiplayerEngine.roomCode && !MultiplayerEngine.isMatchActive) this.preload();
+            }, 3000);
+          }
+        }).finally(() => { this.pending = null; });
+      },
+
+      report(status) {
+        if (status.ready === this.status.ready && status.progress === this.status.progress && status.failed === this.status.failed) return;
+        this.status = status;
+        UI.updateLoadProgress(status.progress, 'lobby');
+        MultiplayerEngine.publishLobbyAssets();
+      }
+    };
+
     const MultiplayerEngine = {
       mqttClient: null,
       broadcastChannel: null,
@@ -18751,6 +19078,22 @@
       },
       clientHeartbeatTimer: null,
       presenceWatchdogTimer: null,
+      _introStartsAt: null,
+      _clockSync: null,
+      _lastRoundMessageAt: 0,
+      _roundIntroTimer: null,
+      _roundRevealTimer: null,
+      _messageSequence: 0,
+      _messageInstance: Math.random().toString(36).slice(2),
+      _seenEvents: new Set(),
+
+      localHostTime(hostTime, senderId, sentAt) {
+        const clock = this._clockSync;
+        if (clock?.hostId === senderId && Date.now() - clock.at < 30000) return hostTime - clock.offset;
+        const now = Date.now();
+        // With no clock sample, use the planned delay if the two clocks are clearly apart.
+        return Math.abs(now - sentAt) < 1500 ? hostTime : now + (hostTime - sentAt);
+      },
 
       init() {
         const savedName = localStorage.getItem('gtf_player_name');
@@ -18782,7 +19125,8 @@
             isHost: this.isHost,
             isMatchActive: !!this.isMatchActive,
             isRoundFinished: !!this.isRoundFinished,
-            gameState: this.isMatchActive ? (this.isRoundFinished ? 'round_end' : 'playing') : 'lobby',
+            gameState: this._introStartsAt ? 'intro' : this.isMatchActive ? (this.isRoundFinished ? 'round_end' : 'playing') : 'lobby',
+            introStartsAt: this._introStartsAt,
             currentPlayIndex: this.currentPlayIndex || 0,
             currentPlaylist: (this.currentPlaylist && this.currentPlaylist.length > 0) ? this.currentPlaylist : [],
             hostSettings: this.hostSettings || null,
@@ -18874,6 +19218,7 @@
             name: this.playerName,
             avatar: this.playerAvatar,
             lastKnownScore: mySavedScore,
+            assets: LobbyAssets.status,
             timestamp: Date.now()
           });
         };
@@ -18922,7 +19267,7 @@
             avatar: this.playerAvatar,
             score: 0,
             isHost: !!session.isHost,
-            loaded: true,
+            loaded: false,
             color: '#57c3e0'
           }];
         }
@@ -18936,7 +19281,8 @@
         GameController._onlineMode = true;
         GameController._isRemoteSession = true;
 
-        const isMatch = !!(session.isMatchActive || session.gameState === 'playing' || session.gameState === 'round_end');
+        const isMatch = session.gameState !== 'intro' &&
+          !!(session.isMatchActive || session.gameState === 'playing' || session.gameState === 'round_end');
         if (isMatch) {
           this.isMatchActive = true;
           this.isRoundFinished = (session.gameState === 'round_end');
@@ -18969,9 +19315,7 @@
         this.startHostWatchdog();
         this.setupCloudTransport();
 
-        if (typeof FrameDisplay !== 'undefined' && FrameDisplay.preloadAll) {
-          FrameDisplay.preloadAll(p => { if (typeof UI !== 'undefined' && UI.updateLoadProgress) UI.updateLoadProgress(p, 'lobby'); });
-        }
+        LobbyAssets.preload();
       },
 
       dismissRejoinAndStartNew() {
@@ -19004,6 +19348,7 @@
       },
 
       openCreateModal() {
+        LobbyAssets.preload();
         this.playerAvatar = this.playerAvatar || 'aman';
         this.selectedAvatarForModal = this.playerAvatar;
         const savedName = localStorage.getItem('gtf_player_name');
@@ -19016,6 +19361,7 @@
       },
 
       openJoinModal() {
+        LobbyAssets.preload();
         this.playerAvatar = this.playerAvatar || 'aman';
         this.selectedAvatarForModal = this.playerAvatar;
         const savedName = localStorage.getItem('gtf_player_name');
@@ -19187,7 +19533,7 @@
           avatar: this.playerAvatar,
           score: 0,
           isHost: true,
-          loaded: true,
+          loaded: false,
           color: '#ff7eb6'
         }];
 
@@ -19196,9 +19542,6 @@
 
         UI.showScreen('playerLobbyScreen');
         this.renderLobbyUI();
-        if (typeof FrameDisplay !== 'undefined' && FrameDisplay.preloadAll) {
-          FrameDisplay.preloadAll(p => { if (typeof UI !== 'undefined' && UI.updateLoadProgress) UI.updateLoadProgress(p, 'lobby'); });
-        }
       },
 
       confirmJoinRoom() {
@@ -19243,7 +19586,7 @@
           avatar: this.playerAvatar,
           score: 0,
           isHost: false,
-          loaded: true,
+          loaded: false,
           color: '#57c3e0'
         }];
 
@@ -19252,9 +19595,7 @@
 
         this.setupCloudTransport();
 
-        if (typeof FrameDisplay !== 'undefined' && FrameDisplay.preloadAll) {
-          FrameDisplay.preloadAll(p => { if (typeof UI !== 'undefined' && UI.updateLoadProgress) UI.updateLoadProgress(p, 'lobby'); });
-        }
+        LobbyAssets.preload();
 
         // Send Join Request with automatic retry until acknowledged by Host
         this.sendJoinWithRetry();
@@ -19330,7 +19671,11 @@
                         if (hfbHostOnly) hfbHostOnly.style.display = 'inline-flex';
                         const hfbLabel = document.getElementById('hfbLabel');
                         if (hfbLabel) hfbLabel.textContent = '👑 HOST CONTROLS:';
-                        if (this.isMatchActive) {
+                        if (session.introStartsAt) {
+                          this.isMatchActive = true;
+                          this.showMatchIntro(session.introStartsAt);
+                          this.broadcastMatchStart(this._introStartsAt);
+                        } else if (this.isMatchActive) {
                           UI.showScreen('gameScreen');
                           this.broadcastState('HOST_RECONNECTED');
                         } else {
@@ -19438,7 +19783,8 @@
           this.sendEvent('PLAYER_JOIN', {
             id: this.playerId,
             name: this.playerName,
-            avatar: this.playerAvatar
+            avatar: this.playerAvatar,
+            assets: LobbyAssets.status
           });
         };
 
@@ -19457,10 +19803,10 @@
           roomCode: this.roomCode,
           senderId: this.playerId,
           timestamp: Date.now(),
-          ...payload
+          ...payload,
+          eventId: this._messageInstance + ':' + (++this._messageSequence)
         };
-
-        const jsonStr = JSON.stringify(msg);
+        const qos = ['CLIENT_HEARTBEAT', 'HOST_HEARTBEAT', 'HOST_CLOCK_SYNC'].includes(eventType) ? 0 : 1;
 
         // Broadcast to local tabs
         if (this.broadcastChannel) {
@@ -19468,21 +19814,22 @@
         }
 
         // Broadcast to cloud WebSocket
-        if (this.mqttClient && this.mqttClient.connected) {
-          const topic = NetworkSecurity.getRoomTopic(this.roomCode);
-          this.mqttClient.publish(topic, jsonStr, { qos: 1 });
-        } else {
-          // Queue for transmission once socket is connected
-          if (!this.messageQueue) this.messageQueue = [];
-          this.messageQueue.push({ topic: NetworkSecurity.getRoomTopic(this.roomCode), payload: jsonStr });
+        const topic = NetworkSecurity.getRoomTopic(this.roomCode);
+        if (this.mqttClient?.connected) {
+          this.mqttClient.publish(topic, JSON.stringify(msg), { qos });
+        } else if (qos === 1) {
+          this.messageQueue.push({ topic, payload: JSON.stringify(msg), queuedAt: Date.now() });
+          if (this.messageQueue.length > 128) this.messageQueue.shift();
         }
       },
 
       flushMessageQueue() {
         if (!this.mqttClient || !this.mqttClient.connected || !this.messageQueue) return;
-        while (this.messageQueue.length > 0) {
-          const item = this.messageQueue.shift();
-          this.mqttClient.publish(item.topic, item.payload, { qos: 1 });
+        const topic = NetworkSecurity.getRoomTopic(this.roomCode);
+        for (const item of this.messageQueue.splice(0)) {
+          if (item.topic === topic && Date.now() - item.queuedAt <= 10000) {
+            this.mqttClient.publish(topic, item.payload, { qos: 1 });
+          }
         }
       },
 
@@ -19526,10 +19873,18 @@
         const currentRoom = String(this.roomCode || '').trim().toUpperCase();
         if (!incomingRoom || !currentRoom || incomingRoom !== currentRoom) return;
         if (msg.senderId === this.playerId) return;
+        if (msg.type === 'HOST_CLOCK_SYNC' && msg.targetPlayerId !== this.playerId) return;
+        const eventKey = msg.eventId ? msg.senderId + ':' + msg.eventId : null;
+        if (eventKey && this._seenEvents.has(eventKey)) return;
 
         // Phase 4: Network Security Validation (host auth, tokens, rate limits)
         if (typeof NetworkSecurity !== 'undefined' && !NetworkSecurity.validateIncomingMessage(msg, this.roomCode, GS.players, this.isHost)) {
           return;
+        }
+
+        if (eventKey) {
+          this._seenEvents.add(eventKey);
+          if (this._seenEvents.size > 512) this._seenEvents.delete(this._seenEvents.values().next().value);
         }
 
         if (this.isHost && msg.senderId) {
@@ -19543,9 +19898,39 @@
           case 'CLIENT_HEARTBEAT':
             if (this.isHost && msg.senderId) {
               const p = GS.players.find(x => x.id === msg.senderId);
-              if (p) p.lastSeen = Date.now();
+              if (p) {
+                p.lastSeen = Date.now();
+                if (!this.isMatchActive && msg.assets && this.setLobbyAssetStatus(p.id, msg.assets, msg.timestamp)) {
+                  this.renderLobbyUI();
+                  this.broadcastState('PLAYER_LOAD_STATUS');
+                }
+              }
+              if (p && Number.isFinite(msg.timestamp)) {
+                this.sendEvent('HOST_CLOCK_SYNC', {
+                  targetPlayerId: p.id,
+                  clientSentAt: msg.timestamp,
+                  hostReceivedAt: p.lastSeen
+                });
+              }
             }
             break;
+
+          case 'HOST_CLOCK_SYNC': {
+            if (msg.targetPlayerId !== this.playerId || this.isHost) break;
+            const now = Date.now();
+            const roundTrip = now - msg.clientSentAt - (msg.timestamp - msg.hostReceivedAt);
+            if (!Number.isFinite(roundTrip) || roundTrip < 0 || roundTrip > 3000) break;
+            const sample = this._clockSync;
+            if (!sample || sample.hostId !== msg.senderId || now - sample.at > 15000 || roundTrip <= sample.roundTrip + 8) {
+              this._clockSync = {
+                hostId: msg.senderId,
+                at: now,
+                roundTrip,
+                offset: ((msg.hostReceivedAt - msg.clientSentAt) + (msg.timestamp - now)) / 2
+              };
+            }
+            break;
+          }
 
           case 'PLAYER_LEAVE': {
             const leavingPlayerId = msg.playerId || msg.senderId;
@@ -19603,7 +19988,6 @@
               if (existingPlayer) {
                 existingPlayer.name = msg.name || existingPlayer.name;
                 existingPlayer.avatar = msg.avatar || existingPlayer.avatar;
-                existingPlayer.loaded = true;
                 if ((existingPlayer.score === undefined || existingPlayer.score === 0) && restoredScore > 0) {
                   existingPlayer.score = restoredScore;
                 }
@@ -19616,11 +20000,12 @@
                   avatar: msg.avatar,
                   score: restoredScore,
                   isHost: false,
-                  loaded: true,
+                  loaded: false,
                   color: avConfig.color || '#57c3e0'
                 });
               }
 
+              this.setLobbyAssetStatus(msg.senderId, msg.assets, msg.timestamp);
               if (!this.playerScoresArchive) this.playerScoresArchive = {};
               const finalPlayer = GS.players.find(p => p.id === msg.playerId);
               if (finalPlayer && typeof finalPlayer.score === 'number') {
@@ -19632,12 +20017,14 @@
               this.saveActiveSession();
 
               const totalTimer = (this.hostSettings && this.hostSettings.timer) || 20;
-              const elapsed = this.currentRoundStartTime ? Math.max(0, (Date.now() - this.currentRoundStartTime) / 1000) : 0;
-              const remainingSeconds = Math.max(1, Math.round(totalTimer - elapsed));
+              const endsAt = TC.deadline || this.currentRoundStartTime + totalTimer * 1000;
+              const remainingMs = this.isPaused ? TC.pausedMs : Math.max(0, endsAt - Date.now());
+              const remainingSeconds = Math.ceil(remainingMs / 1000);
 
               this.sendEvent('REJOIN_SYNC_STATE', {
                 targetPlayerId: msg.playerId,
-                gameState: this.isMatchActive ? (this.isRoundFinished ? 'round_end' : 'playing') : 'lobby',
+                gameState: this._introStartsAt ? 'intro' : this.isMatchActive ? (this.isRoundFinished ? 'round_end' : 'playing') : 'lobby',
+                introStartsAt: this._introStartsAt,
                 roomCode: this.roomCode,
                 hostSettings: this.hostSettings,
                 players: GS.players,
@@ -19647,6 +20034,7 @@
                 currentRoundWinners: this.currentRoundWinners,
                 timerDuration: totalTimer,
                 remainingSeconds: remainingSeconds,
+                remainingMs, endsAt, paused: this.isPaused,
                 roundIndex: this.currentPlayIndex,
                 maskedHint: this.currentMaskedHint
               });
@@ -19699,6 +20087,11 @@
             if (msg.currentRoundWinners) this.currentRoundWinners = msg.currentRoundWinners;
             if (msg.maskedHint) this.currentMaskedHint = msg.maskedHint;
 
+            if (msg.gameState === 'intro') {
+              this.handleRemoteGameStart({ ...msg, playlist: msg.currentPlaylist });
+              break;
+            }
+
             const isMatchState = (msg.gameState === 'playing' || msg.gameState === 'round_end');
             if (isMatchState) {
               this.isMatchActive = true;
@@ -19736,7 +20129,7 @@
                 const nextBtn = document.getElementById('ansNextRoundBtn');
                 const waitPill = document.getElementById('ansWaitingHostPill');
                 if (this.isHost) {
-                  const isLast = (this.currentPlayIndex + 1 >= (this.currentPlaylist ? this.currentPlaylist.length : 40));
+                  const isLast = (this.currentPlayIndex + 1 >= (this.currentPlaylist ? this.currentPlaylist.length : 30));
                   if (nextBtn) {
                     nextBtn.style.display = 'inline-flex';
                     nextBtn.textContent = isLast ? 'FINISH MATCH 🏁 [Enter]' : 'NEXT ROUND ⏭ [Enter]';
@@ -19766,9 +20159,16 @@
                 }
                 if (submitBtn) submitBtn.disabled = alreadyGuessed;
 
-                TC.start(msg.remainingSeconds || msg.timerDuration || 20, () => {
-                  this.endRound();
-                });
+                this.isPaused = !!msg.paused;
+                if (this.isPaused) {
+                  this.handleRemotePause(true, msg);
+                } else {
+                  const duration = msg.timerDuration || 20;
+                  const deadline = Number.isFinite(msg.endsAt)
+                    ? this.localHostTime(msg.endsAt, msg.senderId, msg.timestamp)
+                    : Date.now() + (msg.remainingSeconds ?? duration) * 1000;
+                  TC.start(duration, () => this.scheduleRoundReveal(), deadline);
+                }
               }
               UI.renderLB();
               this.saveActiveSession();
@@ -19834,15 +20234,10 @@
             break;
 
           case 'PLAYER_LOAD_STATUS':
-            const pLoaded = GS.players.find(p => p.id === msg.playerId || p.name === msg.playerName || p.avatar === msg.playerAvatar);
-            if (pLoaded) {
-              pLoaded.loaded = !!msg.loaded;
-              pLoaded.loadProgress = Number(msg.progress) || (msg.loaded ? 100 : 0);
-              pLoaded.lastSeen = Date.now();
+            if (this.isHost && !this.isMatchActive && msg.assets &&
+                this.setLobbyAssetStatus(msg.senderId, msg.assets, msg.timestamp)) {
               this.renderLobbyUI();
-              if (this.isHost) {
-                this.broadcastState('PLAYER_LOAD_STATUS');
-              }
+              this.broadcastState('PLAYER_LOAD_STATUS');
             }
             break;
 
@@ -19886,7 +20281,7 @@
                   avatar: msg.avatar,
                   score: restoredScore,
                   isHost: false,
-                  loaded: true,
+                  loaded: false,
                   lastSeen: Date.now(),
                   color: nextColor
                 });
@@ -19895,6 +20290,7 @@
                 GS.players[existingIdx].avatar = msg.avatar;
                 GS.players[existingIdx].lastSeen = Date.now();
               }
+              this.setLobbyAssetStatus(msg.senderId, msg.assets, msg.timestamp);
               this.renderLobbyUI();
               UI.renderLB();
               this.broadcastState('PLAYER_JOINED');
@@ -19902,11 +20298,13 @@
               // If match is active, sync rejoining player directly into active round
               if (this.isMatchActive) {
                 const totalTimer = (this.hostSettings && this.hostSettings.timer) || 20;
-                const elapsed = this.currentRoundStartTime ? Math.max(0, (Date.now() - this.currentRoundStartTime) / 1000) : 0;
-                const remainingSeconds = Math.max(1, Math.round(totalTimer - elapsed));
+                const endsAt = TC.deadline || this.currentRoundStartTime + totalTimer * 1000;
+                const remainingMs = this.isPaused ? TC.pausedMs : Math.max(0, endsAt - Date.now());
+                const remainingSeconds = Math.ceil(remainingMs / 1000);
                 this.sendEvent('REJOIN_SYNC_STATE', {
                   targetPlayerId: msg.id,
-                  gameState: this.isMatchActive ? (this.isRoundFinished ? 'round_end' : 'playing') : 'lobby',
+                  gameState: this._introStartsAt ? 'intro' : (this.isRoundFinished ? 'round_end' : 'playing'),
+                  introStartsAt: this._introStartsAt,
                   roomCode: this.roomCode,
                   hostSettings: this.hostSettings,
                   players: GS.players,
@@ -19916,6 +20314,7 @@
                   currentRoundWinners: this.currentRoundWinners,
                   timerDuration: totalTimer,
                   remainingSeconds: remainingSeconds,
+                  remainingMs, endsAt, paused: this.isPaused,
                   roundIndex: this.currentPlayIndex,
                   maskedHint: this.currentMaskedHint
                 });
@@ -19969,13 +20368,15 @@
                     playerId: this.playerId,
                     name: this.playerName,
                     avatar: this.playerAvatar,
+                    assets: LobbyAssets.status,
                     lastKnownScore: (this.playerScoresArchive && this.playerScoresArchive[this.playerId]) || 0
                   });
                 } else {
                   this.sendEvent('PLAYER_JOIN', {
                     id: this.playerId,
                     name: this.playerName,
-                    avatar: this.playerAvatar
+                    avatar: this.playerAvatar,
+                    assets: LobbyAssets.status
                   });
                 }
                 return;
@@ -20050,7 +20451,7 @@
             break;
 
           case 'ROUND_START':
-            this.handleRemoteRoundStart(msg);
+            if (!msg.timestamp || msg.timestamp > this._lastRoundMessageAt) this.handleRemoteRoundStart(msg);
             break;
 
           case 'SUBMIT_GUESS':
@@ -20060,8 +20461,8 @@
             break;
 
           case 'GUESS_RESULT':
-            if (this._guessTimeoutId) clearTimeout(this._guessTimeoutId);
-            if (msg.targetPlayerId === this.playerId) {
+            if (msg.targetPlayerId === this.playerId && (msg.roundIndex ?? this.currentPlayIndex) === this.currentPlayIndex) {
+              clearTimeout(this._guessTimeoutId);
               if (msg.isCorrect) {
                 SoundManager.play('correct');
                 this.showGuessFeedback(true, msg.message || '🎉 Correct! (+0 Pts - Podium full)');
@@ -20087,12 +20488,23 @@
             break;
 
           case 'GUESS_CORRECT_BROADCAST':
-            if (this._guessTimeoutId) clearTimeout(this._guessTimeoutId);
+            if ((msg.roundIndex ?? this.currentPlayIndex) !== this.currentPlayIndex) break;
+            if (msg.winRecord?.playerId === this.playerId) clearTimeout(this._guessTimeoutId);
             this.handleRemoteCorrectGuess(msg);
             break;
 
           case 'ROUND_FINISH_BROADCAST':
-            this.handleRemoteRoundFinish(msg);
+            if ((msg.currentPlayIndex ?? this.currentPlayIndex) !== this.currentPlayIndex ||
+                (msg.timestamp && msg.timestamp < this._lastRoundMessageAt) || this.isRoundFinished) break;
+            this.stopRoundIntro();
+            TC.stop();
+            clearTimeout(this._roundRevealTimer);
+            if (Number.isFinite(msg.revealAt)) {
+              const revealAt = this.localHostTime(msg.revealAt, msg.senderId, msg.timestamp);
+              this._roundRevealTimer = setTimeout(() => this.handleRemoteRoundFinish(msg), Math.max(0, revealAt - Date.now()));
+            } else {
+              this.handleRemoteRoundFinish(msg);
+            }
             break;
 
           case 'PLAYER_USED_HINT':
@@ -20104,7 +20516,7 @@
             break;
 
           case 'HOST_PAUSE_BROADCAST':
-            this.handleRemotePause(msg.paused);
+            if ((msg.roundIndex ?? this.currentPlayIndex) === this.currentPlayIndex) this.handleRemotePause(msg.paused, msg);
             break;
 
           case 'TIE_BREAKER_TRIGGER':
@@ -20143,6 +20555,8 @@
             break;
 
           case 'HOST_MIGRATED':
+            this._clockSync = null;
+            this._lastRoundMessageAt = 0;
             this.lastHostHeartbeat = Date.now();
             if (msg.newHostId === this.playerId) {
               if (!this.isHost) this.becomeHost();
@@ -20169,6 +20583,40 @@
 
       renderLobbyUI() {
         PlayerLobby.render();
+      },
+
+      isLobbyPlayerReady(player) {
+        if (player.id === this.playerId) return LobbyAssets.status.ready;
+        return player.loaded === true && player.loadProgress === 100;
+      },
+
+      areLobbyAssetsReady() {
+        return LobbyAssets.status.ready && GS.players.length > 0 &&
+          GS.players.every(player => this.isLobbyPlayerReady(player));
+      },
+
+      setLobbyAssetStatus(playerId, assets = {}, timestamp = 0) {
+        const player = GS.players.find(p => p.id === playerId);
+        if (!player || (timestamp && timestamp < (player.assetStatusAt || 0))) return false;
+        const loaded = assets?.ready === true && assets.progress === 100;
+        const loadProgress = loaded ? 100 : Math.max(0, Math.min(99, Math.floor(Number(assets?.progress) || 0)));
+        const loadFailed = !loaded && assets?.failed === true;
+        const changed = player.loaded !== loaded || player.loadProgress !== loadProgress || player.loadFailed !== loadFailed;
+        Object.assign(player, { loaded, loadProgress, loadFailed, assetStatusAt: timestamp });
+        return changed;
+      },
+
+      publishLobbyAssets() {
+        if (!this.roomCode || this.isMatchActive) return;
+        if (this.isHost) {
+          if (this.setLobbyAssetStatus(this.playerId, LobbyAssets.status, Date.now())) {
+            this.renderLobbyUI();
+            this.broadcastState('PLAYER_LOAD_STATUS');
+          }
+        } else {
+          this.renderLobbyUI();
+          if (this.hasJoinedAck) this.sendEvent('PLAYER_LOAD_STATUS', { assets: LobbyAssets.status });
+        }
       },
 
       generateAuthoritativePlaylist() {
@@ -20202,18 +20650,20 @@
           const s3 = (typeof GS !== 'undefined' && GS.sections) ? GS.sections.find(s => s.id === 3) : null;
           if (s3 && s3.frames) {
             const shuf = [...s3.frames].sort(() => 0.5 - Math.random());
-            pool.push(...shuf.slice(0, numEyes).map(f => ({ ...f, sectionName: 'Guess the Eye', sectionId: 3 })));
+            pool.push(...shuf.slice(0, numEyes).map(f => ({ ...f, sectionName: s3.name, sectionId: 3 })));
           }
         }
         if (pool.length === 0) {
           const s1 = (typeof GS !== 'undefined' && GS.sections) ? GS.sections.find(s => s.id === 1) : null;
-          if (s1 && s1.frames) pool = [...s1.frames.slice(0, 20).map(f => ({ ...f, sectionName: 'Guess the Frame', sectionId: 1 }))];
+          if (s1 && s1.frames) pool = [...s1.frames.map(f => ({ ...f, sectionName: 'Guess the Frame', sectionId: 1 }))];
         }
         return pool;
       },
 
-      startMatch() {
-        if (!this.isHost) return;
+      startMatch({ showIntro = false } = {}) {
+        if (!this.isHost || this._introStartsAt) return;
+        const inLobby = document.getElementById('playerLobbyScreen').classList.contains('active');
+        if ((showIntro || inLobby) && !this.areLobbyAssetsReady()) return;
         if (this._hostSettingsSyncTimer) {
           clearTimeout(this._hostSettingsSyncTimer);
           this._hostSettingsSyncTimer = null;
@@ -20232,16 +20682,38 @@
           fastestGuessSeconds: null,
           roundStartTime: 0
         };
-        this.saveActiveSession();
+        const introStartsAt = showIntro ? Date.now() + 750 : null;
+        this.broadcastMatchStart(introStartsAt);
+        if (introStartsAt) {
+          this.showMatchIntro(introStartsAt);
+        } else {
+          this.executeGameStart();
+        }
+      },
 
-        // Directly broadcast GAME_START_COUNTDOWN to all clients, skipping How To Play screen
+      broadcastMatchStart(introStartsAt) {
         this.sendEvent('GAME_START_COUNTDOWN', {
           totalRounds: this.currentPlaylist.length,
           hostSettings: this.hostSettings,
           players: GS.players,
-          playlist: this.currentPlaylist
+          playlist: this.currentPlaylist,
+          introStartsAt
         });
-        this.executeGameStart();
+      },
+
+      showMatchIntro(startsAt, hostId = this.playerId) {
+        if (this._introStartsAt) return;
+        const offset = this._clockSync?.hostId === hostId ? this._clockSync.offset : 0;
+        this._introStartsAt = startsAt;
+        HowToAnswerGuide.stop();
+        FrameDisplay.warmPlaylist(this.currentPlaylist);
+        this.saveActiveSession();
+        MatchIntro.show(startsAt - offset, () => {
+          if (!this.isHost) return false;
+          this._introStartsAt = null;
+          this.executeGameStart();
+          return true;
+        });
       },
 
       handleRemoteHowToAnswer(msg) {
@@ -20255,6 +20727,12 @@
       },
 
       handleRemoteGameStart(msg) {
+        if (msg.introStartsAt) {
+          if (this.isHost || this._introStartsAt || !Number.isFinite(msg.introStartsAt) ||
+              msg.introStartsAt <= this._lastRoundMessageAt) return;
+          const offset = this._clockSync?.hostId === msg.senderId ? this._clockSync.offset : 0;
+          if (Date.now() + offset > msg.introStartsAt + MatchIntro.totalDurationMs) return;
+        }
         HowToAnswerGuide.stop();
         this.isMatchActive = true;
         this.isRoundFinished = false;
@@ -20263,11 +20741,15 @@
         GS.players = msg.players || GS.players;
         if (msg.playlist && msg.playlist.length > 0) {
           this.currentPlaylist = msg.playlist;
-          if (typeof FrameDisplay !== 'undefined' && FrameDisplay.warmPlaylist) {
+          if (!msg.introStartsAt && typeof FrameDisplay !== 'undefined' && FrameDisplay.warmPlaylist) {
             FrameDisplay.warmPlaylist(msg.playlist);
           }
         }
         this.currentPlayIndex = 0;
+        if (msg.introStartsAt) {
+          this.showMatchIntro(msg.introStartsAt, msg.senderId);
+          return;
+        }
         UI.showScreen('gameScreen');
         const ogp = document.getElementById('onlineGuessPanel'); if (ogp) ogp.classList.add('active');
         const hBar = document.getElementById('hostFloatingBar');
@@ -20310,7 +20792,9 @@
             });
             // Lobby self-heal: re-broadcast authoritative room state so any dropped
             // SYNC/SETTINGS message is corrected within one heartbeat (idempotent on clients).
-            if (!this.isMatchActive && GS.players && GS.players.length > 1) {
+            if (this._introStartsAt) {
+              this.broadcastMatchStart(this._introStartsAt);
+            } else if (!this.isMatchActive && GS.players && GS.players.length > 1) {
               this.broadcastState('LOBBY_RESYNC');
             }
           }
@@ -20327,16 +20811,19 @@
       startClientHeartbeat() {
         this.stopClientHeartbeat();
         if (this.isHost) return;
-        this.clientHeartbeatTimer = setInterval(() => {
+        const heartbeat = () => {
           if (!this.roomCode || this.isHost) {
             this.stopClientHeartbeat();
             return;
           }
           this.sendEvent('CLIENT_HEARTBEAT', {
             playerId: this.playerId,
-            name: this.playerName
+            name: this.playerName,
+            assets: LobbyAssets.status
           });
-        }, 3000);
+        };
+        this.clientHeartbeatTimer = setInterval(heartbeat, 3000);
+        if (this.hasJoinedAck) heartbeat();
       },
 
       stopClientHeartbeat() {
@@ -20424,6 +20911,7 @@
 
       becomeHost() {
         this.isHost = true;
+        if (this._introStartsAt && MatchIntro.run) this._introStartsAt = MatchIntro.run.localStartsAt;
         this._hostWarnActive = false;
         this.stopHostWatchdog();
         this.stopClientHeartbeat();
@@ -20468,6 +20956,10 @@
           newHostName: this.playerName,
           players: GS.players
         });
+        if (this.isMatchActive && !this._introStartsAt && !this.isPaused && !this._roundIntroTimer &&
+            this.currentRoundStartTime && !TC.deadline && GS.timeRemaining === 0) {
+          this.scheduleRoundReveal();
+        }
       },
 
       leaveRoom() {
@@ -20514,46 +21006,64 @@
           }, 1500);
         }
         this.isHost = false;
+        this.isMatchActive = false;
+        this._introStartsAt = null;
+        this._clockSync = null;
+        this._lastRoundMessageAt = 0;
+        this._seenEvents.clear();
+        this.messageQueue.length = 0;
+        this.clearRoundTimers();
         this.roomCode = null;
         this.roomId = null;
         UI.showScreen('homeScreen');
       },
 
-            playRoundIntroAnimation(roundNum, totalRounds, callback) {
-        const ov = document.getElementById('roundIntroOv');
-        const rioNum = document.getElementById('rioNum');
-        const rioTag = document.getElementById('rioTag');
-        const rioBadge = ov ? ov.querySelector('.rio-badge') : null;
-        if (rioBadge) rioBadge.textContent = 'ROUND';
-        if (rioNum) rioNum.textContent = roundNum || '1';
-        if (rioTag) rioTag.textContent = totalRounds ? `ROUND ${roundNum} OF ${totalRounds} • GET READY!` : 'GET READY!';
-
-        const dots = ['rd1', 'rd2', 'rd3'].map(id => document.getElementById(id));
-        dots.forEach(d => { if (d) d.classList.remove('on'); });
-
-        if (ov) {
-          ov.classList.add('on');
-          try { SoundManager.play('countdown'); } catch(e) {}
-
-          let step = 0;
-          const intervalId = setInterval(() => {
-            if (dots[step]) dots[step].classList.add('on');
-            step++;
-            if (step >= 3) {
-              clearInterval(intervalId);
-              setTimeout(() => {
-                ov.classList.remove('on');
-                dots.forEach(d => { if (d) d.classList.remove('on'); });
-                if (typeof callback === 'function') callback();
-              }, 80);
-            }
-          }, 110);
-        } else {
-          if (typeof callback === 'function') callback();
-        }
+      stopRoundIntro() {
+        clearTimeout(this._roundIntroTimer);
+        this._roundIntroTimer = null;
+        document.getElementById('roundIntroOv')?.classList.remove('on');
       },
 
-      
+      clearRoundTimers() {
+        this.stopRoundIntro();
+        clearTimeout(this._roundRevealTimer);
+        this._roundRevealTimer = null;
+        TC.stop();
+      },
+
+      playRoundIntroAnimation(roundNum, totalRounds, startsAt, callback) {
+        this.stopRoundIntro();
+        const ov = document.getElementById('roundIntroOv');
+        const dots = ['rd1', 'rd2', 'rd3'].map(id => document.getElementById(id));
+        const update = () => {
+          const remaining = startsAt - Date.now();
+          if (remaining <= 0) {
+            this.stopRoundIntro();
+            callback();
+            return;
+          }
+          const nextStep = [300, 190, 80, 0].find(step => remaining > step);
+          dots.forEach((dot, index) => dot?.classList.toggle('on', remaining <= 300 - index * 110));
+          this._roundIntroTimer = setTimeout(update, remaining - nextStep);
+        };
+
+        if (ov && startsAt > Date.now()) {
+          ov.querySelector('.rio-badge').textContent = 'ROUND';
+          document.getElementById('rioNum').textContent = roundNum || '1';
+          document.getElementById('rioTag').textContent = totalRounds ? 'ROUND ' + roundNum + ' OF ' + totalRounds + ' • GET READY!' : 'GET READY!';
+          ov.classList.add('on');
+          SoundManager.play('countdown');
+        }
+        update();
+      },
+
+      startRoundClock(roundIndex, totalRounds, duration, startsAt) {
+        this.currentRoundStartTime = startsAt;
+        this.playRoundIntroAnimation(roundIndex + 1, totalRounds, startsAt, () => {
+          TC.start(duration, () => this.scheduleRoundReveal(), startsAt + duration * 1000);
+        });
+      },
+
       setHostSkipButtonState(state) {
         const isLast = (this.currentPlayIndex + 1 >= this.currentPlaylist.length);
         const hfbSkip = document.getElementById('hfbSkipBtn');
@@ -20592,6 +21102,8 @@
       },
 
       startRound(roundIndex) {
+        this.clearRoundTimers();
+        this.isPaused = false;
         this.isMatchActive = true;
         this.isRoundFinished = false;
         this.currentPlayIndex = roundIndex;
@@ -20603,7 +21115,7 @@
         if (!this.currentPlaylist || this.currentPlaylist.length === 0) {
           const s1 = (typeof GS !== 'undefined' && GS.sections) ? GS.sections.find(s => s.id === 1) : null;
           if (s1 && s1.frames) {
-            this.currentPlaylist = [...s1.frames.slice(0, 20).map(f => ({ ...f, sectionName: 'Guess the Frame', sectionId: 1 }))];
+            this.currentPlaylist = [...s1.frames.map(f => ({ ...f, sectionName: 'Guess the Frame', sectionId: 1 }))];
           } else {
             this.currentPlaylist = [];
           }
@@ -20614,7 +21126,7 @@
           return;
         }
 
-        const chatPrompt = (frame.sectionId === 3 || frame.type === 'eye') ? 'Type celebrity guess or chat...' : 'Type movie guess or chat...';
+        const chatPrompt = (frame.type === 'eye' && !frame.movieEye) ? 'Type celebrity guess or chat...' : 'Type movie guess or chat...';
         ChatEngine.setPlaceholder(chatPrompt);
 
         // Generate the single authoritative hint for this round (character for dialogue, masked letters for frame/eye)
@@ -20622,6 +21134,34 @@
           this.currentMaskedHint = frame.character;
         } else {
           this.currentMaskedHint = this.generateMaskedHint(frame.answer);
+        }
+
+        const timerDuration = this.hostSettings?.timer || 20;
+        const startsAt = Date.now() + 410;
+        if (this.isHost) {
+          // Send sanitized clientFrame without answer or year
+          const clientFrame = {
+            id: frame.id,
+            type: frame.type,
+            content: frame.content,
+            revealContent: frame.revealContent,
+            movieEye: frame.movieEye,
+            tributeText: frame.tributeText,
+            plot: frame.plot,
+            dialogue: frame.dialogue,
+            context: frame.context,
+            character: frame.character,
+            sectionName: frame.sectionName,
+            sectionId: frame.sectionId
+          };
+          this.sendEvent('ROUND_START', {
+            roundIndex,
+            totalRounds: this.currentPlaylist.length,
+            frame: clientFrame,
+            timerDuration,
+            startsAt,
+            maskedHint: this.currentMaskedHint
+          });
         }
 
         // Reset Skip button back to "⏭ Skip Frame" for the active round
@@ -20647,7 +21187,7 @@
         if (input) {
           input.value = '';
           input.disabled = false;
-          input.placeholder = (frame.sectionId === 3 || frame.type === 'eye') ? 'Enter celebrity name...' : 'Enter movie name...';
+          input.placeholder = (frame.type === 'eye' && !frame.movieEye) ? 'Enter celebrity name...' : 'Enter movie name...';
           input.focus();
         }
         if (submitBtn) submitBtn.disabled = false;
@@ -20676,40 +21216,15 @@
         const hfbNext = document.getElementById('hfbNextBtn'); if (hfbNext) hfbNext.style.display = 'none';
         document.getElementById('scoringOv').classList.remove('active');
 
-        const timerDuration = (this.hostSettings && this.hostSettings.timer) ? this.hostSettings.timer : 20;
-        this.playRoundIntroAnimation(roundIndex + 1, this.currentPlaylist.length, () => {
-          TC.start(timerDuration, () => {
-            this.endRound();
-          });
-        });
-
-        if (this.isHost) {
-          // Send sanitized clientFrame without answer or year
-          const clientFrame = {
-            id: frame.id,
-            type: frame.type,
-            content: frame.content,
-            revealContent: frame.revealContent,
-            tributeText: frame.tributeText,
-            plot: frame.plot,
-            dialogue: frame.dialogue,
-            context: frame.context,
-            character: frame.character,
-            sectionName: frame.sectionName,
-            sectionId: frame.sectionId
-          };
-          this.sendEvent('ROUND_START', {
-            roundIndex,
-            totalRounds: this.currentPlaylist.length,
-            frame: clientFrame,
-            timerDuration,
-            maskedHint: this.currentMaskedHint
-          });
-        }
+        this.startRoundClock(roundIndex, this.currentPlaylist.length, timerDuration, startsAt);
         this.saveActiveSession();
       },
 
       handleRemoteRoundStart(msg) {
+        this.clearRoundTimers();
+        this.isPaused = false;
+        this._introStartsAt = null;
+        this._lastRoundMessageAt = msg.timestamp || 0;
         this.isMatchActive = true;
         this.isRoundFinished = false;
         this.currentPlayIndex = msg.roundIndex;
@@ -20720,7 +21235,7 @@
         this.currentClientFrame = msg.frame || null;
         this.currentRoundStartTime = Date.now();
 
-        const chatPrompt = (msg.frame && (msg.frame.sectionId === 3 || msg.frame.type === 'eye')) ? 'Type celebrity guess or chat...' : 'Type movie guess or chat...';
+        const chatPrompt = (msg.frame?.type === 'eye' && !msg.frame.movieEye) ? 'Type celebrity guess or chat...' : 'Type movie guess or chat...';
         ChatEngine.setPlaceholder(chatPrompt);
         ChatEngine.clearInputs();
 
@@ -20756,7 +21271,7 @@
         if (input) {
           input.value = '';
           input.disabled = false;
-          input.placeholder = (msg.frame && (msg.frame.sectionId === 3 || msg.frame.type === 'eye')) ? 'Enter celebrity name...' : 'Enter movie name...';
+          input.placeholder = (msg.frame?.type === 'eye' && !msg.frame.movieEye) ? 'Enter celebrity name...' : 'Enter movie name...';
           input.focus();
         }
         if (submitBtn) submitBtn.disabled = false;
@@ -20784,11 +21299,10 @@
         }
         document.getElementById('scoringOv').classList.remove('active');
 
-        this.playRoundIntroAnimation(msg.roundIndex + 1, totalR, () => {
-          TC.start(msg.timerDuration || 20, () => {
-            this.endRound();
-          });
-        });
+        const startsAt = Number.isFinite(msg.startsAt)
+          ? this.localHostTime(msg.startsAt, msg.senderId, msg.timestamp)
+          : this.currentRoundStartTime + 410;
+        this.startRoundClock(msg.roundIndex, totalR, msg.timerDuration || 20, startsAt);
         this.saveActiveSession();
       },
 
@@ -20802,7 +21316,7 @@
       },
 
       submitGuessDirect(guess) {
-        if (!guess || !guess.trim()) return;
+        if (!guess || !guess.trim() || this.isRoundFinished || this.isPaused || this._roundRevealTimer !== null) return;
         guess = guess.trim();
         if ((this.currentRoundWinners || []).some(w => w.playerId === this.playerId)) return;
 
@@ -20849,7 +21363,7 @@
       },
 
       validateAndProcessGuess(data) {
-        if (!this.isHost) return;
+        if (!this.isHost || this.isRoundFinished || this.isPaused || this._roundRevealTimer !== null) return;
         if (data.roundIndex !== this.currentPlayIndex) return;
         if ((this.currentRoundWinners || []).some(w => w.playerId === data.playerId)) return;
         if (this._roundGuessedCorrectIds && this._roundGuessedCorrectIds.has(data.playerId)) return;
@@ -20907,18 +21421,16 @@
               }
             }
 
+            this.sendEvent('GUESS_CORRECT_BROADCAST', {
+              roundIndex: this.currentPlayIndex,
+              winRecord,
+              updatedPlayers: GS.players
+            });
             UI.renderLB();
             ChatEngine.renderWinnerBanner(winRecord);
             this.saveActiveSession();
 
-            this.sendEvent('GUESS_CORRECT_BROADCAST', {
-              winRecord,
-              updatedPlayers: GS.players
-            });
-
-            if (this.currentRoundWinners.length >= 3) {
-              setTimeout(() => this.endRound(), 600);
-            }
+            if (this.currentRoundWinners.length >= 3) this.scheduleRoundReveal(600);
           } else {
             // Correct guess, but podium full (4th+ place) -> 0 pts, do NOT add to currentRoundWinners
             if (data.playerId === this.playerId) {
@@ -20935,6 +21447,7 @@
               this.sessionStats.correctGuesses = (this.sessionStats.correctGuesses || 0) + 1;
             } else {
               this.sendEvent('GUESS_RESULT', {
+                roundIndex: this.currentPlayIndex,
                 targetPlayerId: data.playerId,
                 isCorrect: true,
                 points: 0,
@@ -20953,6 +21466,7 @@
             }
           } else {
             this.sendEvent('GUESS_RESULT', {
+              roundIndex: this.currentPlayIndex,
               targetPlayerId: data.playerId,
               isCorrect: false
             });
@@ -21013,11 +21527,32 @@
         }
       },
 
-      endRound() {
-        TC.stop();
+      broadcastRoundReveal(frame, revealAt) {
+        this.sendEvent('ROUND_FINISH_BROADCAST', {
+          currentRoundWinners: this.currentRoundWinners,
+          currentPlayIndex: this.currentPlayIndex,
+          revealedAnswer: frame?.displayAnswer || frame?.answer || '',
+          revealedYear: frame?.year || '',
+          revealContent: frame?.revealContent || '',
+          tributeText: frame?.tributeText || '',
+          revealAt
+        });
+      },
+
+      scheduleRoundReveal(delay = 160) {
+        if (!this.isHost || this.isRoundFinished || this._roundRevealTimer !== null) return;
+        this.clearRoundTimers();
+        const revealAt = Date.now() + delay;
+        this.broadcastRoundReveal(this.currentPlaylist[this.currentPlayIndex], revealAt);
+        this._roundRevealTimer = setTimeout(() => this.endRound(false), Math.max(0, revealAt - Date.now()));
+      },
+
+      endRound(announce = true) {
+        this.clearRoundTimers();
         this.isRoundFinished = true;
-        const currentFrame = (this.currentPlaylist && this.currentPlaylist[this.currentPlayIndex]) || this.currentClientFrame;
+        const currentFrame = this.currentPlaylist?.[this.currentPlayIndex] || this.currentClientFrame;
         if (!currentFrame) return;
+        if (this.isHost && announce) this.broadcastRoundReveal(currentFrame);
 
         const img = document.querySelector('#imageContainer img');
         if (img) img.style.filter = 'blur(0px)';
@@ -21027,7 +21562,7 @@
         const ansBadge = document.getElementById('ansBadge');
         const ansOverlay = document.getElementById('answerOverlay');
 
-        if (ansBadge) ansBadge.textContent = (currentFrame && currentFrame.type === 'eye') ? 'CELEBRITY REVEAL' : 'ANSWER';
+        if (ansBadge) ansBadge.textContent = (currentFrame?.type === 'eye' && !currentFrame.movieEye) ? 'CELEBRITY REVEAL' : 'ANSWER';
         if (ansTitle) FrameDisplay.setAnsTitle(ansTitle, (currentFrame && (currentFrame.displayAnswer || currentFrame.answer)) || '');
         if (ansYear) ansYear.textContent = currentFrame.year ? `(${currentFrame.year})` : '';
 
@@ -21106,15 +21641,6 @@
         SoundManager.play('reveal');
 
         if (this.isHost) {
-          this.sendEvent('ROUND_FINISH_BROADCAST', {
-            currentRoundWinners: this.currentRoundWinners,
-            currentPlayIndex: this.currentPlayIndex,
-            revealedAnswer: (currentFrame && (currentFrame.displayAnswer || currentFrame.answer)) || '',
-            revealedYear: currentFrame.year || '',
-            revealContent: (currentFrame && currentFrame.revealContent) || '',
-            tributeText: (currentFrame && currentFrame.tributeText) || ''
-          });
-
           // Show Next Round button for host (fully manual — no auto-advance countdown timer)
           const nextBtn = document.getElementById('ansNextRoundBtn');
           const waitPill = document.getElementById('ansWaitingHostPill');
@@ -21138,7 +21664,7 @@
       },
 
       handleRemoteRoundFinish(msg) {
-        TC.stop();
+        this.clearRoundTimers();
         this.isRoundFinished = true;
         this.currentRoundWinners = msg.currentRoundWinners || [];
         const currentFrame = (this.currentPlaylist && this.currentPlaylist[this.currentPlayIndex]) || this.currentClientFrame;
@@ -21153,7 +21679,7 @@
 
         const revealedAns = msg.revealedAnswer || (currentFrame && (currentFrame.displayAnswer || currentFrame.answer)) || '';
         const revealedYr = msg.revealedYear || (currentFrame && currentFrame.year) || '';
-        if (ansBadge) ansBadge.textContent = (currentFrame && currentFrame.type === 'eye') ? 'CELEBRITY REVEAL' : 'ANSWER';
+        if (ansBadge) ansBadge.textContent = (currentFrame?.type === 'eye' && !currentFrame.movieEye) ? 'CELEBRITY REVEAL' : 'ANSWER';
         if (ansTitle) FrameDisplay.setAnsTitle(ansTitle, revealedAns);
         if (ansYear) ansYear.textContent = revealedYr ? '(' + revealedYr + ')' : '';
 
@@ -21444,6 +21970,7 @@
       },
 
       finishGame() {
+        this.clearRoundTimers();
         this.isMatchActive = false;
         this.isRoundFinished = true;
         this.clearActiveSession();
@@ -21460,6 +21987,7 @@
       },
 
       handleRemoteGameOver(msg) {
+        this.clearRoundTimers();
         this.isMatchActive = false;
         this.isRoundFinished = true;
         this.clearActiveSession();
@@ -21471,29 +21999,33 @@
 
       hostSkipRound() {
         if (!this.isHost) return;
-        this.endRound();
+        this.scheduleRoundReveal();
       },
 
       hostTogglePause() {
-        if (!this.isHost) return;
-        this.isPaused = !this.isPaused;
-        const btn = document.getElementById('hfbPauseBtn');
-        if (this.isPaused) {
-          TC.pause();
-          if (btn) btn.textContent = '▶ Resume';
-        } else {
-          TC.resume();
-          if (btn) btn.textContent = '⏸ Pause';
-        }
-        this.sendEvent('HOST_PAUSE_BROADCAST', { paused: this.isPaused });
+        if (!this.isHost || !this.isMatchActive || this.isRoundFinished || this._roundRevealTimer !== null) return;
+        const paused = !this.isPaused;
+        const remainingMs = this._roundIntroTimer === null ? TC.remainingMs() : (this.hostSettings?.timer || 20) * 1000;
+        const endsAt = paused ? undefined : Date.now() + remainingMs;
+        const state = { paused, remainingMs, endsAt, roundIndex: this.currentPlayIndex };
+        this.sendEvent('HOST_PAUSE_BROADCAST', state);
+        this.handleRemotePause(paused, state);
       },
 
-      handleRemotePause(paused) {
+      handleRemotePause(paused, state = {}) {
+        if (this.isRoundFinished || this._roundRevealTimer !== null) return;
         this.isPaused = !!paused;
         const btn = document.getElementById('hfbPauseBtn');
         if (btn) btn.textContent = this.isPaused ? '▶ Resume' : '⏸ Pause';
-        if (paused) TC.pause();
-        else TC.resume();
+        if (paused) {
+          this.stopRoundIntro();
+          TC.pause(state.remainingMs);
+        } else {
+          const deadline = Number.isFinite(state.endsAt)
+            ? (this.isHost ? state.endsAt : this.localHostTime(state.endsAt, state.senderId, state.timestamp))
+            : undefined;
+          TC.resume(() => this.scheduleRoundReveal(), deadline, this.hostSettings?.timer || 20);
+        }
       },
 
       hostEndGame() {
@@ -21517,6 +22049,7 @@
       },
 
       returnToLobby() {
+        this.clearRoundTimers();
         if (typeof HowToAnswerGuide !== 'undefined') HowToAnswerGuide.stop();
         this.isMatchActive = false;
         this.isRoundFinished = false;
@@ -21524,7 +22057,7 @@
         this.currentPlayIndex = 0;
         this.currentRoundWinners = [];
         if (Array.isArray(GS.players)) {
-          GS.players.forEach(p => { p.score = 0; p.loaded = true; });
+          GS.players.forEach(p => { p.score = 0; });
         }
         this.sessionStats = {
           roundsWon: 0,
@@ -21541,6 +22074,7 @@
       },
 
       handleRemoteReturnLobby() {
+        this.clearRoundTimers();
         if (typeof HowToAnswerGuide !== 'undefined') HowToAnswerGuide.stop();
         this.isMatchActive = false;
         this.isRoundFinished = false;
@@ -21548,7 +22082,7 @@
         this.currentPlayIndex = 0;
         this.currentRoundWinners = [];
         if (Array.isArray(GS.players)) {
-          GS.players.forEach(p => { p.score = 0; p.loaded = true; });
+          GS.players.forEach(p => { p.score = 0; });
         }
         this.sessionStats = {
           roundsWon: 0,
@@ -21592,20 +22126,20 @@
       },
 
       openQrPopup(side = 'all') {
-        const isMobile = typeof window !== 'undefined' && window.innerWidth < 900;
-        if (side === 'left' || (side === 'all' && !isMobile) || (side === 'all' && isMobile)) {
+        const useQrTrigger = window.matchMedia('(max-width: 1090px), (max-height: 890px)').matches;
+        if (side === 'left' || side === 'all') {
           const popup = document.getElementById('cwQrPopup');
           const trigger = document.getElementById('cwQrPillTrigger');
           if (popup) popup.classList.add('active');
           if (trigger) trigger.classList.remove('active');
         }
-        if (side === 'right' || (side === 'all' && !isMobile)) {
+        if (side === 'right' || (side === 'all' && !useQrTrigger)) {
           const popupRight = document.getElementById('cwQrPopupRight');
           const triggerRight = document.getElementById('cwQrPillTriggerRight');
           if (popupRight) popupRight.classList.add('active');
           if (triggerRight) triggerRight.classList.remove('active');
-        } else if (side === 'all' && isMobile) {
-          // On mobile, show right pill so user can easily tap to view Instagram QR
+        } else if (side === 'all' && useQrTrigger) {
+          // Keep the scoreboard and video clear until someone opens the QR code.
           const popupRight = document.getElementById('cwQrPopupRight');
           const triggerRight = document.getElementById('cwQrPillTriggerRight');
           if (popupRight) popupRight.classList.remove('active');
@@ -21867,13 +22401,43 @@
     };
 
     const UI = {
+      _vishPlaybackTimer: null,
+      updateWinnerVideo(isOpening, wasOpen) {
+        const video = document.getElementById('winnerVishVideo');
+        if (!video) return;
+        if (!isOpening && wasOpen) {
+          clearTimeout(this._vishPlaybackTimer);
+          this._vishPlaybackTimer = null;
+          video.pause();
+        } else if (isOpening && !wasOpen) {
+          video.preload = 'auto';
+          video.currentTime = 0;
+          video.muted = false;
+          const timer = setTimeout(() => {
+            if (!video.paused || video.currentTime > 0) return;
+            video.play().catch(error => {
+              if (error.name === 'NotAllowedError' && this._vishPlaybackTimer === timer) {
+                video.muted = true;
+                video.play().catch(() => {});
+              }
+            });
+          }, 2000);
+          this._vishPlaybackTimer = timer;
+        }
+      },
+
       showScreen(id) {
+        if (id !== 'matchIntroScreen' && MatchIntro.run) MatchIntro.stop();
+        const winnerWasOpen = document.getElementById('winnerScreen')?.classList.contains('active');
         document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
         const el = document.getElementById(id);
         if (el) el.classList.add('active');
+        if (id === 'winnerScreen' && !winnerWasOpen) el.scrollTop = 0;
+        this.updateWinnerVideo(id === 'winnerScreen', winnerWasOpen);
+        document.body.classList.toggle('in-match-intro', id === 'matchIntroScreen');
         document.body.classList.toggle('in-game-screen', id === 'gameScreen');
         if (id !== 'gameScreen') document.body.classList.remove('mobile-chat-open');
-        if (id === 'winnerScreen') {
+        if (id === 'winnerScreen' || id === 'matchIntroScreen') {
           document.body.style.overflow = 'hidden';
           document.documentElement.style.overflow = 'hidden';
         } else {
@@ -21881,6 +22445,10 @@
           document.documentElement.style.overflow = '';
         }
         this.updateSkipButtonVisibility();
+        if (id === 'playerLobbyScreen') {
+          LobbyAssets.preload();
+          MultiplayerEngine.publishLobbyAssets();
+        }
       },
       updateSkipButtonVisibility() {
         const isOnline = typeof GameController !== 'undefined' && !!GameController._onlineMode;
@@ -21951,32 +22519,11 @@
           txt.style.background = percent >= 100 ? 'var(--nb-green, #84CC16)' : 'var(--nb-yellow, #FACC15)';
         }
         if (title) {
-          title.textContent = percent >= 100 ? 'All Frames Loaded & Ready!' : 'Preloading Game Frames...';
+          title.textContent = percent >= 100 ? 'All Assets Loaded & Ready!' : 'Preloading Game Assets...';
         }
 
         if (isOnline) {
           if (typeof RoomLobby !== 'undefined' && RoomLobby.channel) RoomLobby.updatePlayerLoadProgress(normalized);
-        } else {
-          if (percent >= 100) {
-            GS.framesLoaded = true;
-            if (Array.isArray(GS.players)) {
-              GS.players.forEach(p => {
-                p.loaded = true;
-                p.loadProgress = 100;
-              });
-            }
-          } else if (Array.isArray(GS.players)) {
-            GS.players.forEach(p => {
-              p.loaded = false;
-              p.loadProgress = Math.round(percent);
-            });
-          }
-          if (typeof PlayerLobby !== 'undefined' && PlayerLobby.render) {
-            PlayerLobby.render();
-          }
-          const startBtn = document.getElementById('lobbyStartBtn');
-          const canStart = GS.players.length === 1 || (GS.players.length > 1 && GS.framesLoaded);
-          if (startBtn) startBtn.disabled = !canStart;
         }
       },
       renderLB() {
@@ -22103,12 +22650,19 @@
         if (GS.imageCache.has(src)) return Promise.resolve(GS.imageCache.get(src));
         return new Promise((resolve) => {
           const img = new Image();
+          const done = image => {
+            clearTimeout(timeout);
+            img.onload = null;
+            img.onerror = null;
+            if (image) GS.imageCache.set(src, image);
+            resolve(image);
+          };
+          const timeout = setTimeout(() => done(null), 15000);
           img.onload = async () => {
             try { if (img.decode) await img.decode(); } catch(e) {}
-            GS.imageCache.set(src, img);
-            resolve(img);
+            if (img.onload) done(img);
           };
-          img.onerror = () => resolve(null);
+          img.onerror = () => done(null);
           img.src = src;
         });
       },
@@ -22131,35 +22685,33 @@
 
       /* Preload all frames for progress tracking */
       async preloadAll(onProgress) {
-        const priorityImages = [];
+        const priorityImages = new Set();
 
         const collect = frames => frames.forEach(f => {
           if ((f.type === 'image' || f.type === 'eye') && f.content) {
-            priorityImages.push(f.content);
+            priorityImages.add(f.content);
           }
-          if (f.revealContent) priorityImages.push(f.revealContent);
+          if (f.revealContent) priorityImages.add(f.revealContent);
         });
         GS.sections.forEach(s => collect(s.frames));
         if (GS.tieBreaker && Array.isArray(GS.tieBreaker.frames)) collect(GS.tieBreaker.frames);
 
         // Player assets: avatars (priority)
-        const validAvatars = ['aman.svg', 'aziz.svg', 'vish.svg', 'amish.svg'];
-        validAvatars.forEach(av => {
-          priorityImages.push('avvtar/' + av);
-        });
+        Object.values(AVATAR_MAP).forEach(avatar => priorityImages.add(avatar.img));
 
         let loaded = 0;
-        const totalPriority = priorityImages.length;
-        if (totalPriority === 0) { if (onProgress) onProgress({ loaded: 0, total: 0, percent: 100 }); return; }
+        const urls = [...priorityImages];
+        const totalPriority = urls.length;
 
         // Load critical match assets in high-performance batches
         const BATCH = 16;
-        for (let i = 0; i < priorityImages.length; i += BATCH) {
-          const batch = priorityImages.slice(i, i + BATCH);
-          const results = await Promise.allSettled(batch.map(src => this.preloadImage(src)));
-          loaded += results.length;
-          if (onProgress) onProgress({ loaded, total: totalPriority, percent: Math.min(100, Math.round((loaded / totalPriority) * 100)) });
+        for (let i = 0; i < totalPriority; i += BATCH) {
+          const batch = urls.slice(i, i + BATCH);
+          const results = await Promise.all(batch.map(src => this.preloadImage(src)));
+          loaded += results.filter(Boolean).length;
+          if (onProgress) onProgress({ loaded, total: totalPriority, percent: Math.floor(loaded * 100 / totalPriority) });
         }
+        return loaded === totalPriority;
       },
 
       /* Preload next few frames */
@@ -22408,7 +22960,7 @@
         const ansDialogue = document.getElementById('ansDialogue');
 
         const ansBadge = document.getElementById('ansBadge');
-        if (ansBadge) ansBadge.textContent = (f && f.type === 'eye') ? 'CELEBRITY REVEAL' : 'ANSWER';
+        if (ansBadge) ansBadge.textContent = (f?.type === 'eye' && !f.movieEye) ? 'CELEBRITY REVEAL' : 'ANSWER';
 
         this.setAnsTitle(ansTitle, f.displayAnswer || f.answer || '');
         ansYear.textContent = f.year ? `${f.year}` : '';
@@ -23520,7 +24072,7 @@
       showOptions() { PlayerLobby.show(); },
       createRoom() { alert('Online play has been removed. Use local offline play.'); },
       joinRoom() { alert('Online play has been removed. Use local offline play.'); },
-      startOnlineGame() { MultiplayerEngine.startMatch(); },
+      startOnlineGame() { PlayerLobby.start(); },
       leaveRoom() { UI.showScreen('homeScreen'); },
       broadcast() { },
       renderLobby() { },

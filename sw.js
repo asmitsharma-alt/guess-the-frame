@@ -1,12 +1,13 @@
 // Scoopcast Guess The Frame - Production Service Worker
 // Enables instant 0ms asset retrieval via Cache-First strategy
 
-const CACHE_NAME = 'gtf-cache-v2';
+const CACHE_NAME = 'gtf-cache-v6';
 const CORE_PRECACHE = [
   '/',
   '/index.html',
   '/css/tailwind.min.css',
-  '/bg/guess_the_frame.webp',
+  '/bg/guess-the-frame-vi.webp',
+  '/bg/neon-miami-collage.webp',
   '/bg/cinema_bg.webp',
   '/logo.png',
   '/avvtar/aman.svg',
@@ -46,6 +47,10 @@ self.addEventListener('fetch', (event) => {
   // Only handle GET requests
   if (event.request.method !== 'GET') return;
 
+  const isVideo = url.origin === self.location.origin && url.pathname.startsWith('/media/') && url.pathname.endsWith('.mp4');
+  // Cache full video downloads while keeping native byte-range requests intact.
+  if (isVideo && event.request.headers.has('range')) return;
+
   // Never intercept WebSocket or Appwrite API/Realtime calls
   if (url.protocol === 'ws:' || url.protocol === 'wss:' || url.pathname.startsWith('/v1/')) {
     return;
@@ -53,6 +58,7 @@ self.addEventListener('fetch', (event) => {
 
   // Cache-First for media assets: movie frames, eyes, sounds, avatars, fonts
   const isMediaAsset =
+    isVideo ||
     url.pathname.includes('/GUESSTHEFRAME/') ||
     url.pathname.includes('/GUESSTHEEYES/') ||
     url.pathname.includes('/tie breaker/') ||
@@ -65,24 +71,19 @@ self.addEventListener('fetch', (event) => {
     url.pathname.endsWith('.woff2');
 
   if (isMediaAsset) {
-    event.respondWith(
-      caches.match(event.request).then((cachedResponse) => {
-        if (cachedResponse) {
-          return cachedResponse;
+    let cacheWrite;
+    const response = caches.match(event.request).then((cachedResponse) => {
+      if (cachedResponse) return cachedResponse;
+      return fetch(event.request).then((networkResponse) => {
+        if (networkResponse && networkResponse.status === 200) {
+          const responseToCache = networkResponse.clone();
+          cacheWrite = caches.open(CACHE_NAME).then(cache => cache.put(event.request, responseToCache));
         }
-        return fetch(event.request).then((networkResponse) => {
-          if (networkResponse && networkResponse.status === 200) {
-            const responseToCache = networkResponse.clone();
-            caches.open(CACHE_NAME).then((cache) => {
-              cache.put(event.request, responseToCache);
-            });
-          }
-          return networkResponse;
-        }).catch(() => {
-          return cachedResponse;
-        });
-      })
-    );
+        return networkResponse;
+      });
+    });
+    event.respondWith(response);
+    event.waitUntil(response.then(() => cacheWrite).catch(() => {}));
     return;
   }
 

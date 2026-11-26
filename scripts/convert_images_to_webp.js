@@ -2,56 +2,65 @@ const fs = require('fs');
 const path = require('path');
 const sharp = require('sharp');
 
-const DIRS = [
-  path.join(__dirname, '..', 'GUESSTHEFRAME'),
-  path.join(__dirname, '..', 'GUESSTHEEYES'),
-  path.join(__dirname, '..', 'sites', 'guess-the-frame', 'GUESSTHEFRAME'),
-  path.join(__dirname, '..', 'sites', 'guess-the-frame', 'GUESSTHEEYES')
-];
+const ROOT = path.join(__dirname, '..');
+const SITES_ROOT = path.join(ROOT, 'sites', 'guess-the-frame');
+const FOLDERS = ['GUESSTHEFRAME', 'GUESSTHEEYES'];
 
-async function convertDir(dirPath) {
-  if (!fs.existsSync(dirPath)) {
-    console.log(`Directory does not exist: ${dirPath}`);
-    return;
-  }
-  const files = fs.readdirSync(dirPath);
-  console.log(`\nProcessing directory: ${dirPath} (${files.length} files)`);
+async function processFolder(folder) {
+  const srcDir = path.join(ROOT, folder);
+  const dstDir = path.join(SITES_ROOT, folder);
+  fs.mkdirSync(dstDir, { recursive: true });
 
+  const files = fs.readdirSync(srcDir);
   let totalOldBytes = 0;
   let totalNewBytes = 0;
+  const keepWebpNames = new Set();
 
   for (const file of files) {
     const ext = path.extname(file).toLowerCase();
+    const inputPath = path.join(srcDir, file);
+    if (ext === '.webp') {
+      keepWebpNames.add(file);
+      continue;
+    }
     if (ext !== '.png' && ext !== '.jpg' && ext !== '.jpeg') continue;
 
-    const inputPath = path.join(dirPath, file);
-    const baseName = path.basename(file, ext);
-    const outputPath = path.join(dirPath, `${baseName}.webp`);
-
+    const baseName = path.basename(file, path.extname(file));
+    const webpName = `${baseName}.webp`;
+    const outputPath = path.join(srcDir, webpName);
     const stat = fs.statSync(inputPath);
     totalOldBytes += stat.size;
-
-    console.log(`Converting ${file} (${(stat.size / (1024 * 1024)).toFixed(2)} MB)...`);
 
     await sharp(inputPath)
       .webp({ quality: 85, effort: 4 })
       .toFile(outputPath);
 
     const newStat = fs.statSync(outputPath);
+    if (newStat.size <= 0) {
+      throw new Error(`Empty WebP generated for ${inputPath}`);
+    }
     totalNewBytes += newStat.size;
-
-    console.log(`  -> ${baseName}.webp: ${(newStat.size / 1024).toFixed(1)} KB (Saved ${((1 - newStat.size / stat.size) * 100).toFixed(1)}%)`);
+    keepWebpNames.add(webpName);
+    fs.unlinkSync(inputPath);
+    console.log(`${folder}/${webpName}: ${(stat.size / 1024).toFixed(1)} KB -> ${(newStat.size / 1024).toFixed(1)} KB`);
   }
 
-  console.log(`\nFinished ${dirPath}:`);
-  console.log(`  Original: ${(totalOldBytes / (1024 * 1024)).toFixed(2)} MB`);
-  console.log(`  New WebP: ${(totalNewBytes / (1024 * 1024)).toFixed(2)} MB`);
-  console.log(`  Total Saved: ${((1 - totalNewBytes / totalOldBytes) * 100).toFixed(1)}%`);
+  // Remove stale files from sites mirror folder, then copy current WebP files
+  for (const existing of fs.readdirSync(dstDir)) {
+    if (!keepWebpNames.has(existing)) {
+      fs.unlinkSync(path.join(dstDir, existing));
+    }
+  }
+  for (const name of keepWebpNames) {
+    fs.copyFileSync(path.join(srcDir, name), path.join(dstDir, name));
+  }
+
+  console.log(`\n${folder}: ${keepWebpNames.size} WebP files synced (${(totalOldBytes / 1048576).toFixed(2)} MB -> ${(totalNewBytes / 1048576).toFixed(2)} MB)`);
 }
 
 async function main() {
-  for (const d of DIRS) {
-    await convertDir(d);
+  for (const folder of FOLDERS) {
+    await processFolder(folder);
   }
 }
 

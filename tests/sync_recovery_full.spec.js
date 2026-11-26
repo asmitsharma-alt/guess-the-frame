@@ -47,8 +47,8 @@ const currentAnswer = (page) =>
 
 async function startMatch(host, others) {
   await host.locator('#lobbyStartBtn').click();
-  await expect(host.locator('#gameScreen')).toBeVisible({ timeout: 25000 });
-  for (const o of others) await expect(o.locator('#gameScreen')).toBeVisible({ timeout: 25000 });
+  await expect(host.locator('#gameScreen')).toBeVisible({ timeout: 40000 });
+  for (const o of others) await expect(o.locator('#gameScreen')).toBeVisible({ timeout: 40000 });
 }
 
 async function closeAll(...ctxs) { for (const c of ctxs) { try { await c.close(); } catch (e) {} } }

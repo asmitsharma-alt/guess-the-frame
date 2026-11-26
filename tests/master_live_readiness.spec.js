@@ -47,7 +47,7 @@ test.describe('MASTER PRODUCTION READINESS — Connectivity, Sync, Rejoin, Laten
 
     const r6Test = await page.evaluate(() => {
       const s3 = GS.sections.find(s => s.id === 3);
-      const r6 = s3.frames[5]; // Daniel Craig
+      const r6 = s3.frames[5];
 
       GS.players = [{ id: 'p1', name: 'Tester', score: 0, avatar: 'aman' }];
       MultiplayerEngine.isHost = true;
@@ -55,7 +55,7 @@ test.describe('MASTER PRODUCTION READINESS — Connectivity, Sync, Rejoin, Laten
       MultiplayerEngine.isRoundFinished = false;
       MultiplayerEngine.playerId = 'p1';
       MultiplayerEngine.playerName = 'Tester';
-      MultiplayerEngine.currentPlaylist = [{ ...r6, sectionName: 'Guess the Eye', sectionId: 3 }];
+      MultiplayerEngine.currentPlaylist = [{ ...r6, sectionName: s3.name, sectionId: 3 }];
       MultiplayerEngine.currentPlayIndex = 0;
       MultiplayerEngine.currentRoundWinners = [];
       MultiplayerEngine._roundGuessedCorrectIds = new Set();
@@ -69,7 +69,7 @@ test.describe('MASTER PRODUCTION READINESS — Connectivity, Sync, Rejoin, Laten
       console.log('DEBUG r6:', r6.answer, 'aliases:', r6.aliases, 'match2:', FuzzyMatcher.isMatch('random name', r6.answer), 'aliases match:', (r6.aliases || []).map(a => [a, FuzzyMatcher.isMatch('random name', a)]));
     const p2Score = GS.players[0].score;
 
-      // Attempt 3: correct answer (e.g. "Daniel Craig")
+      // Attempt 3: correct celebrity name
       MultiplayerEngine.validateAndProcessGuess({ playerId: 'p1', playerName: 'Tester', playerAvatar: 'aman', guess: r6.answer, roundIndex: 0 });
       const p3Score = GS.players[0].score;
 
@@ -137,12 +137,13 @@ test.describe('MASTER PRODUCTION READINESS — Connectivity, Sync, Rejoin, Laten
     // 5. Host starts match & measure latency
     const startTime = Date.now();
     await hostPage.locator('#lobbyStartBtn').click();
-
-    await Promise.all([
-      expect(hostPage.locator('#gameScreen')).toHaveClass(/active/, { timeout: 15000 }),
-      expect(p1Page.locator('#gameScreen')).toHaveClass(/active/, { timeout: 15000 }),
-      expect(p2Page.locator('#gameScreen')).toHaveClass(/active/, { timeout: 15000 })
-    ]);
+    const clients = [hostPage, p1Page, p2Page];
+    await Promise.all(clients.map(page =>
+      expect(page.locator('#matchIntroScreen')).toBeVisible({ timeout: 15000 })
+    ));
+    await Promise.all(clients.map(page =>
+      expect(page.locator('#gameScreen')).toHaveClass(/active/, { timeout: 34000 })
+    ));
 
     const transitionLatencyMs = Date.now() - startTime;
     console.log(`[PASS] Match transitioned across 3 independent clients in ${transitionLatencyMs}ms`);

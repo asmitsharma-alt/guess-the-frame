@@ -6,8 +6,10 @@ test.describe('Special Rules: Fight Club mask and Astromard alias', () => {
     await page.waitForLoadState('domcontentloaded');
 
     const result = await page.evaluate(async () => {
-      const s2 = GS.sections.find(s => s.id === 2);
-      const fcFrame = s2.frames.find(f => f.answer === 'FIGHT CLUB');
+      const fcFrame = {
+        type: 'plot', answer: 'FIGHT CLUB', displayAnswer: '***** ****', year: '1999',
+        aliases: ['FIGHT CLUB 1999', 'FIGHT CLUCB']
+      };
 
       GS.players = [{ id: 'p1', name: 'Tester', score: 0, avatar: 'aman' }];
       MultiplayerEngine.isHost = true;
@@ -55,8 +57,9 @@ test.describe('Special Rules: Fight Club mask and Astromard alias', () => {
     await page.waitForLoadState('domcontentloaded');
 
     const result = await page.evaluate(async () => {
-      const s3 = GS.sections.find(s => s.id === 3);
-      const astroFrame = s3.frames.find(f => f.answer === 'ASTROMARD');
+      const astroFrame = {
+        type: 'eye', answer: 'ASTROMARD', displayAnswer: 'Astromard', year: '', aliases: ['AMISH']
+      };
 
       GS.players = [{ id: 'p1', name: 'Tester', score: 0, avatar: 'aman' }];
       MultiplayerEngine.isHost = true;

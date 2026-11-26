@@ -50,7 +50,7 @@ test('Verify Native Avatars on Game Screen', async ({ page }) => {
   });
 
   await page.locator('#lobbyStartBtn').click();
-  await page.waitForTimeout(500);
+  await expect(page.locator('#gameScreen')).toBeVisible({ timeout: 40000 });
 
   // Dismiss round intro
   await page.waitForTimeout(3500);

@@ -1,4 +1,6 @@
 *.mp4
+!media/guess-the-frame-intro.mp4
+!media/vish-exposed.mp4
 *.apk
 screenshot_*.png
 root_test_*.png
@@ -6,6 +8,7 @@ sites_test_*.png
 recordings/
 tests/
 test-results/
+scratch/
 scripts/
 docs/
 .agents/
