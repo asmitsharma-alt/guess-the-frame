@@ -1,7 +1,7 @@
 // Scoopcast Guess The Frame - Production Service Worker
 // Enables instant 0ms asset retrieval via Cache-First strategy
 
-const CACHE_NAME = 'gtf-cache-v6';
+const CACHE_NAME = 'gtf-cache-v7';
 const CORE_PRECACHE = [
   '/',
   '/index.html',

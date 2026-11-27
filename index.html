@@ -1793,7 +1793,6 @@
       justify-content: center;
       gap: 12px;
       background: linear-gradient(135deg, #e4dcf5, #f0e8ff);
-      transition: opacity .4s ease;
       pointer-events: none;
       z-index: 2;
     }
@@ -1867,7 +1866,7 @@
       text-transform: uppercase;
     }
 
-    /* Image transition overlay for smooth loading */
+    /* Frame image stage */
     .frame-image-container {
       position: absolute;
       inset: 0;
@@ -1882,7 +1881,6 @@
       max-height: 100%;
       object-fit: contain;
       opacity: 0;
-      transition: opacity .15s ease;
       position: absolute;
     }
 
@@ -1900,14 +1898,14 @@
     .frame-image.eye-full-reveal {
       z-index: 2;
       opacity: 0;
-      transform: scale(1.12);
-      filter: saturate(1.05) contrast(1.04);
-      transition: opacity .7s ease, transform .9s cubic-bezier(.22, 1, .36, 1), filter .5s ease;
+      transform: scale(1.04) translateZ(0);
+      filter: saturate(1.04) contrast(1.03);
+      transition: opacity .28s cubic-bezier(.22, 1, .36, 1), transform .35s cubic-bezier(.16, 1, .3, 1);
     }
 
     .frame-image.eye-full-reveal.visible {
       opacity: 1;
-      transform: scale(1);
+      transform: scale(1) translateZ(0);
     }
 
     .answer-overlay {
@@ -5916,9 +5914,9 @@
       object-fit: contain !important;
       z-index: 4 !important;
       opacity: 0;
-      transform: scale(1.02);
+      transform: scale(1.02) translateZ(0);
       filter: none !important;
-      transition: opacity 0.5s ease, transform 0.6s cubic-bezier(0.16, 1, 0.3, 1) !important;
+      transition: opacity 0.28s cubic-bezier(0.22, 1, 0.36, 1), transform 0.35s cubic-bezier(0.16, 1, 0.3, 1) !important;
     }
 
     .frame-image.eye-full-reveal.visible,
@@ -6616,8 +6614,7 @@
       position: fixed;
       inset: 0;
       z-index: 800;
-      background: rgba(26,26,26,0.78) !important;
-      backdrop-filter: blur(4px) !important;
+      background: rgba(20, 20, 26, 0.64) !important;
       align-items: center;
       justify-content: center;
       padding: 16px;
@@ -10154,7 +10151,7 @@
       overflow: hidden !important;
       display: flex !important;
       flex-direction: column !important;
-      transition: box-shadow 0.6s ease !important;
+      transition: box-shadow 0.25s ease !important;
     }
     #gameScreen .frame-display {
       flex: 1 1 0% !important;
@@ -10175,13 +10172,13 @@
       background-size: cover !important;
       background-position: center center !important;
       background-repeat: no-repeat !important;
-      filter: blur(52px) saturate(1.85) brightness(0.82) !important;
-      transform: scale(1.12) translateZ(0) !important;
+      filter: blur(26px) saturate(1.7) brightness(0.84) !important;
+      transform: scale(1.1) translateZ(0) !important;
       opacity: 0;
-      transition: opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1), background-image 0.4s ease !important;
+      transition: opacity 0.25s cubic-bezier(0.16, 1, 0.3, 1) !important;
       pointer-events: none !important;
       z-index: 0 !important;
-      will-change: opacity, transform !important;
+      will-change: opacity !important;
     }
     #gameScreen .frame-ambient-glow.active {
       opacity: 0.88 !important;
@@ -10199,21 +10196,9 @@
       position: absolute !important;
       inset: 6% 8% !important;
       background: radial-gradient(ellipse at 50% 50%, var(--frame-accent, rgba(99, 102, 241, 0.22)) 0%, var(--frame-accent-2, rgba(168, 85, 247, 0.14)) 42%, transparent 75%) !important;
-      filter: blur(48px) !important;
       pointer-events: none !important;
       z-index: 0 !important;
       opacity: 0.85 !important;
-      animation: ambientGlowPulse 8s ease-in-out infinite alternate !important;
-    }
-    @keyframes ambientGlowPulse {
-      0% {
-        transform: scale(0.96);
-        opacity: 0.75;
-      }
-      100% {
-        transform: scale(1.04);
-        opacity: 0.95;
-      }
     }
     #gameScreen .frame-image-container {
       position: absolute !important;
@@ -15142,7 +15127,7 @@
       <div class="frame-area">
         <div class="state-ind" id="stateInd">IDLE</div>
 
-        <!-- Frame display with smooth transitions -->
+        <!-- Frame display -->
         <div class="frame-display" id="frameDisplay">
           <div class="frame-stage-loader" id="frameStageLoader" style="display:none;"><div class="fsl-bar"></div></div>
           <div class="frame-ambient-glow" id="frameAmbientGlow"></div>
@@ -15162,7 +15147,7 @@
             </div>
           </div>
 
-          <!-- Image container with crossfade -->
+          <!-- Image container -->
           <div class="frame-image-container" id="imageContainer"></div>
 
           <!-- Answer Overlay -->
@@ -17323,6 +17308,10 @@
         '--frame-accent': '#ff9ecb',
         '--frame-accent-2': '#c3a9e6'
       },
+      _cache: new Map(),
+      _canvas: null,
+      _ctx: null,
+      _pendingRaf: null,
       /* force hue from a colour, but clamp saturation/lightness to stay clay-soft */
       _pastel(rgb, s, l) {
         const hsl = this._rgbToHsl(rgb);
@@ -17333,25 +17322,37 @@
         Object.entries(vars).forEach(([key, val]) => root.style.setProperty(key, val));
       },
       reset() {
+        if (this._pendingRaf) {
+          cancelAnimationFrame(this._pendingRaf);
+          this._pendingRaf = null;
+        }
         this.apply(this.defaults);
       },
-      fromImage(img) {
-        if (!this.framePalettesEnabled) return;
+      _extract(img) {
+        if (!this.framePalettesEnabled || !img) return null;
+        const key = img.currentSrc || img.src;
+        if (key && this._cache.has(key)) return this._cache.get(key);
         try {
-          const canvas = document.createElement('canvas');
-          const ctx = canvas.getContext('2d', { willReadFrequently: true });
-          if (!ctx) return;
+          if (!this._canvas) {
+            this._canvas = document.createElement('canvas');
+            this._canvas.width = 24;
+            this._canvas.height = 24;
+            this._ctx = this._canvas.getContext('2d', { willReadFrequently: true });
+          }
+          const ctx = this._ctx;
+          if (!ctx) return null;
 
-          const w = 48, h = 48;
-          canvas.width = w;
-          canvas.height = h;
+          const w = 24, h = 24;
+          ctx.clearRect(0, 0, w, h);
           ctx.drawImage(img, 0, 0, w, h);
+          let glowUrl = '';
+          try { glowUrl = this._canvas.toDataURL('image/webp', 0.55); } catch (_) { glowUrl = img.src || ''; }
 
           const data = ctx.getImageData(0, 0, w, h).data;
           const buckets = new Map();
           let totalR = 0, totalG = 0, totalB = 0, totalWeight = 0;
 
-          for (let i = 0; i < data.length; i += 16) {
+          for (let i = 0; i < data.length; i += 8) {
             const r = data[i], g = data[i + 1], b = data[i + 2], a = data[i + 3];
             if (a < 180) continue;
             const max = Math.max(r, g, b), min = Math.min(r, g, b);
@@ -17360,15 +17361,15 @@
             const sat = max === 0 ? 0 : (max - min) / max;
             const lum = 0.2126 * r + 0.7152 * g + 0.0722 * b;
             const weight = 0.45 + sat * 1.8 + (lum > 45 && lum < 215 ? 0.8 : 0);
-            const key = `${Math.round(r / 32) * 32},${Math.round(g / 32) * 32},${Math.round(b / 32) * 32}`;
-            const bucket = buckets.get(key) || { r: 0, g: 0, b: 0, w: 0, score: 0 };
+            const bucketKey = `${Math.round(r / 32) * 32},${Math.round(g / 32) * 32},${Math.round(b / 32) * 32}`;
+            const bucket = buckets.get(bucketKey) || { r: 0, g: 0, b: 0, w: 0, score: 0 };
 
             bucket.r += r * weight;
             bucket.g += g * weight;
             bucket.b += b * weight;
             bucket.w += weight;
             bucket.score += weight * (0.6 + sat);
-            buckets.set(key, bucket);
+            buckets.set(bucketKey, bucket);
 
             totalR += r * weight;
             totalG += g * weight;
@@ -17376,38 +17377,74 @@
             totalWeight += weight;
           }
 
-          if (!totalWeight || !buckets.size) return;
+          let vars = null;
+          if (totalWeight && buckets.size) {
+            const colors = [...buckets.values()]
+              .map(c => this._boost({ r: c.r / c.w, g: c.g / c.w, b: c.b / c.w }, 1.18, 1.08, c.score))
+              .sort((a, b) => b.score - a.score);
 
-          const colors = [...buckets.values()]
-            .map(c => this._boost({ r: c.r / c.w, g: c.g / c.w, b: c.b / c.w }, 1.18, 1.08, c.score))
-            .sort((a, b) => b.score - a.score);
+            const primary = colors[0];
+            const secondary = this._pickDistinct(colors, primary, 44) || this._rotate(primary, 110);
+            const tertiary = this._pickDistinct(colors, primary, 78, secondary) || this._rotate(primary, -95);
+            const average = this._boost({ r: totalR / totalWeight, g: totalG / totalWeight, b: totalB / totalWeight }, 0.8, 0.58);
+            const dark = this._shade(average, 0.18);
+            const light = this._shade(average, 0.32);
+            const goldish = this._warm(primary, secondary);
 
-          const primary = colors[0];
-          const secondary = this._pickDistinct(colors, primary, 44) || this._rotate(primary, 110);
-          const tertiary = this._pickDistinct(colors, primary, 78, secondary) || this._rotate(primary, -95);
-          const average = this._boost({ r: totalR / totalWeight, g: totalG / totalWeight, b: totalB / totalWeight }, 0.8, 0.58);
-          const dark = this._shade(average, 0.18);
-          const light = this._shade(average, 0.32);
-          const goldish = this._warm(primary, secondary);
+            vars = {
+              '--bg-dark': this._hex(dark),
+              '--bg-light': this._hex(light),
+              '--neon-pink': this._hex(primary),
+              '--neon-blue': this._hex(secondary),
+              '--neon-purple': this._hex(tertiary),
+              '--gold': this._hex(goldish),
+              '--teal': this._hex(this._rotate(secondary, 34)),
+              /* clay-soft tints derived from the frame — hue follows the image,
+                 lightness stays high so the page keeps its pastel clay feel */
+              '--frame-bg-1': this._hex(this._pastel(primary, 0.46, 0.89)),
+              '--frame-bg-2': this._hex(this._pastel(secondary, 0.44, 0.82)),
+              '--frame-accent': this._hex(this._pastel(primary, 0.74, 0.73)),
+              '--frame-accent-2': this._hex(this._pastel(secondary, 0.64, 0.70))
+            };
+          }
 
-          this.apply({
-            '--bg-dark': this._hex(dark),
-            '--bg-light': this._hex(light),
-            '--neon-pink': this._hex(primary),
-            '--neon-blue': this._hex(secondary),
-            '--neon-purple': this._hex(tertiary),
-            '--gold': this._hex(goldish),
-            '--teal': this._hex(this._rotate(secondary, 34)),
-            /* clay-soft tints derived from the frame — hue follows the image,
-               lightness stays high so the page keeps its pastel clay feel */
-            '--frame-bg-1': this._hex(this._pastel(primary, 0.46, 0.89)),
-            '--frame-bg-2': this._hex(this._pastel(secondary, 0.44, 0.82)),
-            '--frame-accent': this._hex(this._pastel(primary, 0.74, 0.73)),
-            '--frame-accent-2': this._hex(this._pastel(secondary, 0.64, 0.70))
-          });
+          const entry = { vars, glowUrl };
+          if (key) this._cache.set(key, entry);
+          return entry;
         } catch (e) {
           console.warn('Could not extract frame palette:', e);
+          return null;
         }
+      },
+      _applyEntry(entry, ambGlow) {
+        if (!entry) return;
+        if (entry.vars) this.apply(entry.vars);
+        if (ambGlow && entry.glowUrl) {
+          ambGlow.style.backgroundImage = `url("${entry.glowUrl}")`;
+          ambGlow.classList.add('active');
+        }
+      },
+      applyFromImage(img, ambGlow = null) {
+        if (!img) return;
+        if (this._pendingRaf) {
+          cancelAnimationFrame(this._pendingRaf);
+          this._pendingRaf = null;
+        }
+        const key = img.currentSrc || img.src;
+        if (key && this._cache.has(key)) {
+          this._applyEntry(this._cache.get(key), ambGlow);
+          return;
+        }
+        // Defer GPU->CPU pixel readback until after the frame renders its first paint
+        this._pendingRaf = requestAnimationFrame(() => {
+          this._pendingRaf = null;
+          if (!img.isConnected) return;
+          this._applyEntry(this._extract(img), ambGlow);
+        });
+      },
+      fromImage(img) {
+        const entry = this._extract(img);
+        if (entry && entry.vars) this.apply(entry.vars);
       },
       _boost(color, satMul, lightMul, score = 0) {
         const hsl = this._rgbToHsl(color);
@@ -19005,20 +19042,29 @@
         clearTimeout(this.retryTimer);
         let frameProgress = 0;
         let introReady = false;
+        let introPromise = null;
         const reportProgress = () => {
           const progress = Math.min(99, Math.floor(frameProgress * 0.75) + (introReady ? 25 : 0));
           this.report({ ready: false, progress, failed: false });
         };
-        const intro = MatchIntro.preload().then(ready => {
-          introReady = ready;
-          reportProgress();
-          return ready;
-        });
+        // Start downloading the 13MB intro video only after Tier-1 match frames settle
+        // so active gameplay stills get 100% uncontested network bandwidth first.
+        const ensureIntroPreload = () => {
+          if (!introPromise) {
+            introPromise = MatchIntro.preload().then(ready => {
+              introReady = ready;
+              reportProgress();
+              return ready;
+            });
+          }
+          return introPromise;
+        };
         const frames = FrameDisplay.preloadAll(({ percent }) => {
           frameProgress = percent;
           reportProgress();
-        }).catch(() => false);
-        this.pending = Promise.all([intro, frames]).then(([videoReady, framesReady]) => {
+        }, ensureIntroPreload).catch(() => false);
+        this.pending = frames.then(async framesReady => {
+          const videoReady = await ensureIntroPreload();
           const ready = videoReady && framesReady;
           this.report({ ready, progress: ready ? 100 : this.status.progress, failed: !ready });
           if (!ready && MultiplayerEngine.roomCode && !MultiplayerEngine.isMatchActive) {
@@ -21042,8 +21088,8 @@
             callback();
             return;
           }
-          const nextStep = [300, 190, 80, 0].find(step => remaining > step);
-          dots.forEach((dot, index) => dot?.classList.toggle('on', remaining <= 300 - index * 110));
+          const nextStep = [150, 75, 0].find(step => remaining > step);
+          dots.forEach((dot, index) => dot?.classList.toggle('on', remaining <= 150 - index * 50));
           this._roundIntroTimer = setTimeout(update, remaining - nextStep);
         };
 
@@ -21137,7 +21183,7 @@
         }
 
         const timerDuration = this.hostSettings?.timer || 20;
-        const startsAt = Date.now() + 410;
+        const startsAt = Date.now() + 220;
         if (this.isHost) {
           // Send sanitized clientFrame without answer or year
           const clientFrame = {
@@ -21301,7 +21347,7 @@
 
         const startsAt = Number.isFinite(msg.startsAt)
           ? this.localHostTime(msg.startsAt, msg.senderId, msg.timestamp)
-          : this.currentRoundStartTime + 410;
+          : this.currentRoundStartTime + 220;
         this.startRoundClock(msg.roundIndex, totalR, msg.timerDuration || 20, startsAt);
         this.saveActiveSession();
       },
@@ -21587,31 +21633,10 @@
           if (tributeDisplay) tributeDisplay.style.display = 'none';
           if (ansOverlay) ansOverlay.classList.remove('tribute-answer');
 
-          // Eye full-reveal for Section 3
+          // Eye full-reveal for Section 3 (cached/instant)
           if (currentFrame.type === 'eye' && currentFrame.revealContent) {
             const imageContainer = document.getElementById('imageContainer');
-            if (imageContainer) {
-              const loadedImg = imageContainer.querySelector('.frame-image.loaded:not(.eye-full-reveal)');
-              const fullImg = document.createElement('img');
-              fullImg.className = 'frame-image eye-full-reveal';
-              fullImg.alt = (currentFrame && (currentFrame.displayAnswer || currentFrame.answer)) || 'Full reveal photo';
-              const showFull = () => {
-                if (loadedImg) loadedImg.style.display = 'none';
-                if (!fullImg.parentNode) imageContainer.appendChild(fullImg);
-                requestAnimationFrame(() => fullImg.classList.add('visible', 'loaded'));
-                if (typeof PaletteManager !== 'undefined') PaletteManager.fromImage(fullImg);
-                const ambGlow = document.getElementById('frameAmbientGlow');
-                if (ambGlow && fullImg && fullImg.src) {
-                  ambGlow.style.backgroundImage = `url("${fullImg.src}")`;
-                  ambGlow.classList.add('active');
-                }
-              };
-              fullImg.onload = showFull;
-              fullImg.src = currentFrame.revealContent;
-              if (fullImg.complete && fullImg.naturalWidth > 0) {
-                showFull();
-              }
-            }
+            FrameDisplay.showEyeReveal(imageContainer, currentFrame, (currentFrame.displayAnswer || currentFrame.answer));
             if (ansOverlay) ansOverlay.classList.add('eye-answer');
           } else {
             if (ansOverlay) ansOverlay.classList.remove('eye-answer');
@@ -21705,31 +21730,10 @@
           if (tributeDisplay) tributeDisplay.style.display = 'none';
           if (ansOverlay) ansOverlay.classList.remove('tribute-answer');
 
-          // Eye full-reveal for Section 3
+          // Eye full-reveal for Section 3 (cached/instant)
           if (currentFrame && currentFrame.type === 'eye' && currentFrame.revealContent) {
             const imageContainer = document.getElementById('imageContainer');
-            if (imageContainer) {
-              const loadedImg = imageContainer.querySelector('.frame-image.loaded:not(.eye-full-reveal)');
-              const fullImg = document.createElement('img');
-              fullImg.className = 'frame-image eye-full-reveal';
-              fullImg.alt = revealedAns || 'Full reveal photo';
-              const showFull = () => {
-                if (loadedImg) loadedImg.style.display = 'none';
-                if (!fullImg.parentNode) imageContainer.appendChild(fullImg);
-                requestAnimationFrame(() => fullImg.classList.add('visible', 'loaded'));
-                if (typeof PaletteManager !== 'undefined') PaletteManager.fromImage(fullImg);
-                const ambGlow = document.getElementById('frameAmbientGlow');
-                if (ambGlow && fullImg && fullImg.src) {
-                  ambGlow.style.backgroundImage = `url("${fullImg.src}")`;
-                  ambGlow.classList.add('active');
-                }
-              };
-              fullImg.onload = showFull;
-              fullImg.src = currentFrame.revealContent;
-              if (fullImg.complete && fullImg.naturalWidth > 0) {
-                showFull();
-              }
-            }
+            FrameDisplay.showEyeReveal(imageContainer, currentFrame, revealedAns);
             if (ansOverlay) ansOverlay.classList.add('eye-answer');
           } else {
             if (ansOverlay) ansOverlay.classList.remove('eye-answer');
@@ -22635,109 +22639,215 @@
       }
     };
 
-    /* ═══ FRAME DISPLAY with smooth transitions ═══ */
+    /* ═══ FRAME DISPLAY ═══ */
     const FrameDisplay = {
       /* Alias for showFrame */
       show(f) { return this.showFrame(f); },
 
-      _currentFrame: null,
-      _currentImage: null,
-      _loadingImage: null,
+      _pendingImages: new Map(),
+      _renderId: 0,
+      _idleWarmStarted: false,
 
-      /* Preload, decode, and cache images with zero-latency GPU warmup */
-      preloadImage(src) {
+      /* Share one request and decode between the lobby and round display. */
+      preloadImage(src, priority = 'auto') {
         if (!src) return Promise.resolve(null);
-        if (GS.imageCache.has(src)) return Promise.resolve(GS.imageCache.get(src));
-        return new Promise((resolve) => {
-          const img = new Image();
+        const cached = GS.imageCache.get(src);
+        if (cached) return Promise.resolve(cached);
+        const pending = this._pendingImages.get(src);
+        if (pending) {
+          if (priority === 'high') pending.img.fetchPriority = priority;
+          return pending.promise;
+        }
+
+        const img = new Image();
+        img.decoding = 'async';
+        img.fetchPriority = priority;
+        const promise = new Promise(resolve => {
           const done = image => {
             clearTimeout(timeout);
             img.onload = null;
             img.onerror = null;
-            if (image) GS.imageCache.set(src, image);
+            this._pendingImages.delete(src);
+            if (image) {
+              image.decoding = 'sync';
+              GS.imageCache.set(src, image);
+            } else {
+              img.removeAttribute('src');
+            }
             resolve(image);
           };
           const timeout = setTimeout(() => done(null), 15000);
           img.onload = async () => {
-            try { if (img.decode) await img.decode(); } catch(e) {}
+            try { if (img.decode) await img.decode(); } catch (e) {}
             if (img.onload) done(img);
           };
           img.onerror = () => done(null);
-          img.src = src;
         });
+        this._pendingImages.set(src, { img, promise });
+        img.src = src;
+        return promise;
       },
 
-      /* Instant warmup of active match frames into memory */
+      /* Collect active gameplay URLs cleanly in Tier 1 (sections) then Tier 2 (tiebreakers + avatars) */
+      _collectTierUrls() {
+        const tier1 = new Set();
+        const tier2 = new Set();
+        const addItem = (set, f) => {
+          if (!f) return;
+          if ((f.type === 'image' || f.type === 'eye') && f.content) set.add(f.content);
+          if (f.revealContent) set.add(f.revealContent);
+        };
+        // Prioritize Section 1 frames and Section 3 eye crops before heavy full reveals
+        GS.sections.forEach(s => (s.frames || []).forEach(f => {
+          if ((f.type === 'image' || f.type === 'eye') && f.content) tier1.add(f.content);
+        }));
+        GS.sections.forEach(s => (s.frames || []).forEach(f => {
+          if (f.revealContent) tier1.add(f.revealContent);
+        }));
+        if (GS.tieBreaker && Array.isArray(GS.tieBreaker.frames)) {
+          GS.tieBreaker.frames.forEach(f => addItem(tier2, f));
+        }
+        Object.values(AVATAR_MAP).forEach(avatar => {
+          if (avatar && avatar.img && !tier1.has(avatar.img)) tier2.add(avatar.img);
+        });
+        tier2.forEach(u => { if (tier1.has(u)) tier2.delete(u); });
+        return { tier1: [...tier1], tier2: [...tier2] };
+      },
+
+      /* Instant warmup of active match frames strictly in play order */
       async warmPlaylist(playlist) {
         if (!Array.isArray(playlist) || playlist.length === 0) return;
-        const urls = [];
+        const ordered = [];
+        const seen = new Set();
+        const pushUrl = u => {
+          if (u && !seen.has(u) && !GS.imageCache.has(u)) {
+            seen.add(u);
+            ordered.push(u);
+          }
+        };
         playlist.forEach(f => {
           if (!f) return;
-          if (f.content) urls.push(f.content);
-          if (f.revealContent) urls.push(f.revealContent);
+          if ((f.type === 'image' || f.type === 'eye') && f.content) pushUrl(f.content);
+          if (f.revealContent) pushUrl(f.revealContent);
         });
-        const BATCH = 8;
-        for (let i = 0; i < urls.length; i += BATCH) {
-          const chunk = urls.slice(i, i + BATCH);
-          await Promise.allSettled(chunk.map(src => this.preloadImage(src)));
+        if (!ordered.length) return;
+        // Immediate high-priority warmup for the opening 4 rounds
+        await Promise.allSettled(ordered.slice(0, 6).map(src => this.preloadImage(src, 'high')));
+        const BATCH = 6;
+        for (let i = 6; i < ordered.length; i += BATCH) {
+          await Promise.allSettled(ordered.slice(i, i + BATCH).map(src => this.preloadImage(src, 'auto')));
         }
       },
 
-      /* Preload all frames for progress tracking */
-      async preloadAll(onProgress) {
-        const priorityImages = new Set();
-
-        const collect = frames => frames.forEach(f => {
-          if ((f.type === 'image' || f.type === 'eye') && f.content) {
-            priorityImages.add(f.content);
+      /* Quiet homepage idle warmup of Tier 1 game frames without blocking UI or room preloads */
+      warmIdleCache() {
+        if (this._idleWarmStarted) return;
+        const conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+        if (conn && (conn.saveData || conn.effectiveType === 'slow-2g')) return;
+        this._idleWarmStarted = true;
+        const { tier1 } = this._collectTierUrls();
+        const BATCH = 4;
+        const step = async (idx) => {
+          if (idx >= tier1.length) return;
+          if ((typeof MultiplayerEngine !== 'undefined' && (MultiplayerEngine.roomCode || MultiplayerEngine.isMatchActive)) ||
+              (typeof LobbyAssets !== 'undefined' && LobbyAssets.pending)) {
+            return;
           }
-          if (f.revealContent) priorityImages.add(f.revealContent);
-        });
-        GS.sections.forEach(s => collect(s.frames));
-        if (GS.tieBreaker && Array.isArray(GS.tieBreaker.frames)) collect(GS.tieBreaker.frames);
+          await Promise.allSettled(tier1.slice(idx, idx + BATCH).map(src => this.preloadImage(src, 'low')));
+          setTimeout(() => step(idx + BATCH), 40);
+        };
+        step(0);
+      },
 
-        // Player assets: avatars (priority)
-        Object.values(AVATAR_MAP).forEach(avatar => priorityImages.add(avatar.img));
+      /* Preload all frames for lobby progress tracking, Tier 1 game frames first */
+      async preloadAll(onProgress, onTier1Settled) {
+        const { tier1, tier2 } = this._collectTierUrls();
+        const totalPriority = tier1.length + tier2.length;
+        if (totalPriority === 0) {
+          if (onTier1Settled) onTier1Settled();
+          if (onProgress) onProgress({ loaded: 0, total: 0, percent: 100 });
+          return true;
+        }
 
         let loaded = 0;
-        const urls = [...priorityImages];
-        const totalPriority = urls.length;
+        const runBatch = async (urls, priority) => {
+          const BATCH = 6;
+          for (let i = 0; i < urls.length; i += BATCH) {
+            const chunk = urls.slice(i, i + BATCH);
+            const results = await Promise.all(chunk.map(src => this.preloadImage(src, priority).then(img => {
+              if (img) loaded++;
+              if (onProgress) onProgress({ loaded, total: totalPriority, percent: Math.floor(loaded * 100 / totalPriority) });
+              return !!img;
+            })));
+            void results;
+          }
+        };
 
-        // Load critical match assets in high-performance batches
-        const BATCH = 16;
-        for (let i = 0; i < totalPriority; i += BATCH) {
-          const batch = urls.slice(i, i + BATCH);
-          const results = await Promise.all(batch.map(src => this.preloadImage(src)));
-          loaded += results.filter(Boolean).length;
-          if (onProgress) onProgress({ loaded, total: totalPriority, percent: Math.floor(loaded * 100 / totalPriority) });
+        try {
+          await runBatch(tier1, 'high');
+        } finally {
+          if (typeof onTier1Settled === 'function') onTier1Settled();
         }
+        await runBatch(tier2, 'low');
         return loaded === totalPriority;
       },
 
-      /* Preload next few frames */
+      /* Preload next few frames cleanly ahead of active play */
       async preloadUpcoming() {
         if (typeof MultiplayerEngine !== 'undefined' && MultiplayerEngine.isMatchActive && MultiplayerEngine.currentPlaylist && MultiplayerEngine.currentPlaylist.length > 0) {
           const start = (Number(MultiplayerEngine.currentPlayIndex) || 0) + 1;
-          const upcoming = MultiplayerEngine.currentPlaylist.slice(start, start + 3);
-          upcoming.forEach(f => {
+          const upcoming = MultiplayerEngine.currentPlaylist.slice(start, start + 5);
+          upcoming.forEach((f, idx) => {
             if (!f) return;
-            if (f.content) this.preloadImage(f.content).catch(() => {});
-            if (f.revealContent) this.preloadImage(f.revealContent).catch(() => {});
+            const pri = idx < 2 ? 'high' : 'auto';
+            if ((f.type === 'image' || f.type === 'eye') && f.content) this.preloadImage(f.content, pri).catch(() => {});
+            if (f.revealContent) this.preloadImage(f.revealContent, pri).catch(() => {});
           });
           return;
         }
         let count = 0;
-        for (let s = GS.currentSection; s < GS.sections.length && count < 3; s++) {
+        for (let s = GS.currentSection; s < GS.sections.length && count < 5; s++) {
           const sec = GS.sections[s];
           const startRound = (s === GS.currentSection) ? GS.currentSectionRound + 1 : 0;
           const valid = sec.frames.filter(f => (f.content && f.answer) || ((f.type === 'dialogue' || f.type === 'plot') && (f.dialogue || f.plot) && f.answer));
-          for (let r = startRound; r < valid.length && count < 3; r++) {
+          for (let r = startRound; r < valid.length && count < 5; r++) {
             const frame = valid[r];
-            if ((frame.type === 'image' || frame.type === 'eye') && frame.content) this.preloadImage(frame.content).catch(() => { });
-            if (frame.revealContent) this.preloadImage(frame.revealContent).catch(() => { });
+            const pri = count < 2 ? 'high' : 'auto';
+            if ((frame.type === 'image' || frame.type === 'eye') && frame.content) this.preloadImage(frame.content, pri).catch(() => {});
+            if (frame.revealContent) this.preloadImage(frame.revealContent, pri).catch(() => {});
             count++;
           }
         }
+      },
+
+      /* Shared Eye Full-Reveal helper — pulls decoded image immediately from GS.imageCache */
+      async showEyeReveal(imageContainer, f, altText) {
+        if (!imageContainer || !f || !f.revealContent) return;
+        const renderId = this._renderId;
+        const loadedImg = imageContainer.querySelector('.frame-image.loaded:not(.eye-full-reveal)');
+        const mountFull = img => {
+          if (!img || renderId !== this._renderId || !imageContainer.isConnected) return;
+          img.onload = null;
+          img.onerror = null;
+          img.removeAttribute('style');
+          img.decoding = 'sync';
+          img.className = 'frame-image eye-full-reveal';
+          img.alt = altText || f.displayAnswer || f.answer || 'Full reveal photo';
+          if (loadedImg && loadedImg !== img) loadedImg.style.display = 'none';
+          if (img.parentNode !== imageContainer) imageContainer.appendChild(img);
+          requestAnimationFrame(() => img.classList.add('visible', 'loaded'));
+          if (typeof PaletteManager !== 'undefined') {
+            PaletteManager.applyFromImage(img, document.getElementById('frameAmbientGlow'));
+          }
+        };
+
+        const cached = GS.imageCache.get(f.revealContent);
+        if (cached && cached.complete && cached.naturalWidth > 0) {
+          mountFull(cached);
+          return;
+        }
+        const preloaded = await this.preloadImage(f.revealContent, 'high');
+        if (preloaded) mountFull(preloaded);
       },
 
       /* Reset display */
@@ -22756,11 +22866,8 @@
         // Clean up dialogue filter/state
         dialogue.style.filter = '';
         dialogue.classList.remove('visible');
-        // Release image src before removing to prevent memory leaks.
-        // Detach handlers first: clearing src fires 'error', and the stale
-        // onerror would repaint the fallback into the layer we just cleared.
-        imageContainer.querySelectorAll('img').forEach(img => { img.onload = null; img.onerror = null; img.removeAttribute('src'); });
         imageContainer.innerHTML = '';
+        document.getElementById('frameStageLoader').style.display = 'none';
 
         ansOv.classList.remove('visible', 'eye-answer', 'tribute-answer');
         const tdClear = document.getElementById('tributeDisplay'); if (tdClear) tdClear.style.display = 'none';
@@ -22775,8 +22882,7 @@
           ansTitleReset.classList.remove('ans-title-long', 'ans-title-xlong');
         }
 
-        this._currentFrame = null;
-        this._currentImage = null;
+        this._renderId++;
         GS.currentFrameLoader = null;
       },
 
@@ -22789,16 +22895,24 @@
         ansTitle.classList.toggle('ans-title-xlong', str.length > 60);
       },
 
-      /* Show a frame with smooth loading */
+      /* Show preloaded frames in the same render as the round change. */
       async showFrame(f) {
-        this._currentFrame = f;
+        const renderId = ++this._renderId;
         GS.currentFrameLoader = f;
 
         const ph = document.getElementById('framePlaceholder');
         const layer = document.getElementById('frameLayer');
         const dialogue = document.getElementById('frameDialogue');
         const imageContainer = document.getElementById('imageContainer');
+        const stageLoader = document.getElementById('frameStageLoader');
         const ansOv = document.getElementById('answerOverlay');
+
+        imageContainer.replaceChildren();
+        stageLoader.style.display = 'none';
+        layer.replaceChildren();
+        layer.classList.remove('blurred');
+        layer.style.opacity = '0';
+        if (ph) ph.classList.add('hidden');
 
         // Hide answer overlay
         ansOv.classList.remove('visible', 'eye-answer', 'tribute-answer');
@@ -22809,8 +22923,6 @@
           PaletteManager.reset();
           const ambGlow = document.getElementById('frameAmbientGlow');
           if (ambGlow) { ambGlow.style.backgroundImage = 'none'; ambGlow.classList.remove('active'); }
-          layer.style.opacity = '0';
-          imageContainer.innerHTML = '';
           dialogue.style.filter = '';
 
           const dialogueQuote = document.getElementById('dialogueQuote');
@@ -22818,7 +22930,6 @@
           if (dialogueQuote) dialogueQuote.textContent = f.plot || f.dialogue || '';
           if (dialogueContext) dialogueContext.textContent = f.context || (f.type === 'plot' ? 'Guess the Movie from the Plot' : 'Guess the Movie / Show');
 
-          if (ph) ph.classList.add('hidden');
           dialogue.classList.add('visible');
           SoundManager.playDialogueIn();
 
@@ -22829,10 +22940,8 @@
         // Handle emoji type — plain emoji text, or a built-in icon slug (e.g. "clapperboard")
         if (f.type === 'emoji') {
           PaletteManager.reset();
-          imageContainer.innerHTML = '';
           dialogue.classList.remove('visible');
           dialogue.style.filter = '';
-          if (ph) ph.classList.add('hidden');
           const c = (f.content || '').trim();
           const isIconName = /^[a-z0-9-]+$/i.test(c);
           layer.innerHTML = `<span class="frame-emoji-big">${isIconName ? `<svg class="svg-icon"><use href="#icon-${c}" /></svg>` : c}</span>`;
@@ -22846,104 +22955,42 @@
         dialogue.classList.remove('visible');
         dialogue.style.filter = '';
 
-        // Fade out placeholder
-        if (ph) ph.classList.add('hidden');
-
-        // Clean up any stale images in the container before adding new ones
-        imageContainer.querySelectorAll('.eye-full-reveal').forEach(el => el.remove());
-        while (imageContainer.children.length > 1) {
-          imageContainer.removeChild(imageContainer.firstChild);
-        }
-
-        const stageLoader = document.getElementById('frameStageLoader');
-        if (stageLoader) stageLoader.style.display = 'none';
-
         const src = f.content;
         if (!src) {
           this.preloadUpcoming();
           return;
         }
 
-        // Create and mount new image immediately so browser network pipeline fetches it instantly
-        const newImg = document.createElement('img');
-        newImg.className = f.type === 'eye' ? 'frame-image eye-image' : 'frame-image';
-        newImg.setAttribute('data-src', src);
-        newImg.alt = f.answer || 'Movie Frame';
-        newImg.loading = 'eager';
-        newImg.decoding = 'async';
-        const frameRef = f; // capture reference for async callback
-
-        const applyImage = (imgElement) => {
-          if (GS.currentFrameLoader !== frameRef) return;
-          if (stageLoader) stageLoader.style.display = 'none';
-          imgElement.classList.add('loaded');
-          PaletteManager.fromImage(imgElement);
-
-          const ambGlow = document.getElementById('frameAmbientGlow');
-          if (ambGlow && imgElement && imgElement.src) {
-            ambGlow.style.backgroundImage = `url("${imgElement.src}")`;
-            ambGlow.classList.add('active');
+        const showImage = img => {
+          if (renderId !== this._renderId) return;
+          stageLoader.style.display = 'none';
+          if (ph) ph.classList.add('hidden');
+          if (imageContainer.querySelector('.eye-full-reveal')) return;
+          if (!img) {
+            PaletteManager.reset();
+            layer.innerHTML = `<span class="frame-emoji-big"><svg class="svg-icon"><use href="#icon-clapperboard" /></svg></span>`;
+            layer.style.opacity = '1';
+            return;
           }
 
-          // Clean up old images
-          const oldImages = imageContainer.querySelectorAll('.frame-image.loaded');
-          oldImages.forEach(old => {
-            if (old !== imgElement) {
-              old.style.transition = 'opacity 0.2s ease';
-              old.style.opacity = '0';
-              setTimeout(() => { if (old.parentNode) old.parentNode.removeChild(old); }, 220);
-            }
-          });
-
-          if (!imgElement.parentNode) {
-            imageContainer.appendChild(imgElement);
-          }
-          this._currentImage = imgElement;
+          img.removeAttribute('style');
+          img.decoding = 'sync';
+          img.className = f.type === 'eye' ? 'frame-image eye-image loaded' : 'frame-image loaded';
+          img.alt = f.answer || 'Movie Frame';
+          imageContainer.appendChild(img);
+          PaletteManager.applyFromImage(img, document.getElementById('frameAmbientGlow'));
           SoundManager.playFrameIn();
         };
 
-        // Attach image directly to DOM container without waiting
-        imageContainer.appendChild(newImg);
-
-        newImg.onload = () => {
-          if (GS.currentFrameLoader !== frameRef) {
-            newImg.onload = null; newImg.onerror = null; newImg.removeAttribute('src');
-            return;
-          }
-          applyImage(newImg);
-        };
-
-        newImg.onerror = () => {
-          if (stageLoader) stageLoader.style.display = 'none';
-          PaletteManager.reset();
-          layer.innerHTML = `<span class="frame-emoji-big"><svg class="svg-icon"><use href="#icon-clapperboard" /></svg></span>`;
-          layer.style.opacity = '1';
-        };
-
-        // Set src to kick off native browser load
-        newImg.src = src;
-
-        // Instant cache fast-path check
-        if (newImg.complete && newImg.naturalWidth > 0) {
-          applyImage(newImg);
-        } else if (GS.imageCache.has(src)) {
-          const cached = GS.imageCache.get(src);
-          if (cached && cached.complete && cached.naturalWidth > 0) {
-            applyImage(newImg);
-          } else if (stageLoader) {
-            stageLoader.style.display = 'block';
-          }
-        } else if (stageLoader) {
+        const cached = GS.imageCache.get(src);
+        if (cached && cached.complete && cached.naturalWidth > 0) {
+          showImage(cached);
+        } else {
+          if (ph) ph.classList.remove('hidden');
           stageLoader.style.display = 'block';
+          this.preloadImage(src, 'high').then(showImage);
         }
-
-        // Safety warmup: preload into GS.imageCache and ensure loaded state
-        this.preloadImage(src).then(img => {
-          if (img && newImg && !newImg.classList.contains('loaded') && GS.currentFrameLoader === frameRef) {
-            applyImage(newImg);
-          }
-        }).catch(() => {});
-
+        if (f.revealContent) this.preloadImage(f.revealContent, 'high');
         this.preloadUpcoming();
       },
 
@@ -22976,48 +23023,19 @@
         if (f.type === 'dialogue' || f.type === 'plot') {
           dialogue.style.filter = 'blur(5px) brightness(0.5)';
         } else if (f.type === 'eye' && f.revealContent) {
-          const loadedImg = imageContainer.querySelector('.frame-image.loaded:not(.eye-full-reveal)');
-          try {
-            await this.preloadImage(f.revealContent);
-            const fullImg = document.createElement('img');
-            fullImg.className = 'frame-image eye-full-reveal';
-            fullImg.alt = f.answer || 'Full reveal photo';
-            const showFull = () => {
-              if (GS.currentFrameLoader !== f) {
-                fullImg.onload = null; fullImg.onerror = null; fullImg.removeAttribute('src');
-                return;
-              }
-              if (loadedImg) loadedImg.style.display = 'none';
-              if (!fullImg.parentNode) imageContainer.appendChild(fullImg);
-              requestAnimationFrame(() => fullImg.classList.add('visible', 'loaded'));
-              PaletteManager.fromImage(fullImg);
-              const ambGlow = document.getElementById('frameAmbientGlow');
-              if (ambGlow && fullImg && fullImg.src) {
-                ambGlow.style.backgroundImage = `url("${fullImg.src}")`;
-                ambGlow.classList.add('active');
-              }
-            };
-            fullImg.onload = showFull;
-            fullImg.onerror = () => { fullImg.onerror = null; fullImg.removeAttribute('src'); };
-            fullImg.src = f.revealContent;
-            if (fullImg.complete && fullImg.naturalWidth > 0) {
-              showFull();
-            }
-            ansOv.classList.add('eye-answer');
-          } catch (e) {
-            ansOv.classList.remove('eye-answer');
-          }
+          await this.showEyeReveal(imageContainer, f, f.displayAnswer || f.answer);
+          ansOv.classList.add('eye-answer');
         } else {
           const loadedImg = imageContainer.querySelector('.frame-image.loaded');
           if (loadedImg) {
-            loadedImg.style.transition = 'filter 0.5s ease';
+            loadedImg.style.transition = 'filter 0.45s ease';
             loadedImg.style.filter = 'blur(28px) brightness(.4)';
           } else if (layer.innerHTML) {
             layer.classList.add('blurred'); // emoji frames live in the layer, not imageContainer
           }
         }
 
-        await new Promise(r => setTimeout(r, 180));
+        await new Promise(r => setTimeout(r, 150));
         ansOv.classList.add('visible');
         SoundManager.playReveal();
       },
@@ -23253,6 +23271,9 @@
         this._resetTieBreaker(true);
         Judges.init(); TC.clear(); SM.set(GS.PHASES.IDLE);
         this._broadcast('start-game');
+        if (typeof FrameDisplay !== 'undefined' && FrameDisplay.warmPlaylist) {
+          FrameDisplay.warmPlaylist(GS.sections[GS.currentSection]?.frames || []);
+        }
         UI.renderLB(); FrameDisplay.reset(); UI.showScreen('gameScreen'); this.showSectionIntro();
       },
       // Remote start for non-host clients
@@ -24363,16 +24384,26 @@
       MultiplayerEngine.init();
     }
 
-    // Register Service Worker for instant 0ms asset retrieval
-    if ('serviceWorker' in navigator && (window.location.protocol === 'http:' || window.location.protocol === 'https:')) {
-      window.addEventListener('load', () => {
+    // Register Service Worker & quietly pre-warm core frames after first paint
+    window.addEventListener('load', () => {
+      if ('serviceWorker' in navigator && (window.location.protocol === 'http:' || window.location.protocol === 'https:')) {
         navigator.serviceWorker.register('/sw.js').then((reg) => {
           console.log('[SW] Service Worker registered:', reg.scope);
         }).catch((err) => {
           console.warn('[SW] Registration skipped:', err);
         });
-      });
-    }
+      }
+      const startWarm = () => {
+        if (typeof FrameDisplay !== 'undefined' && FrameDisplay.warmIdleCache) {
+          FrameDisplay.warmIdleCache();
+        }
+      };
+      if (typeof requestIdleCallback === 'function') {
+        requestIdleCallback(() => setTimeout(startWarm, 180), { timeout: 600 });
+      } else {
+        setTimeout(startWarm, 350);
+      }
+    });
 
   
   

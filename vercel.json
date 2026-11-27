@@ -12,7 +12,7 @@
     {
       "source": "/(GUESSTHEFRAME|GUESSTHEEYES|tie breaker|avvtar|bg|css)/(.*)",
       "headers": [
-        { "key": "Cache-Control", "value": "public, max-age=31536000, immutable" },
+        { "key": "Cache-Control", "value": "public, max-age=3600, stale-while-revalidate=2592000" },
         { "key": "Access-Control-Allow-Origin", "value": "*" }
       ]
     },
