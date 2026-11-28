@@ -1,5 +1,7 @@
 const { test, expect } = require("@playwright/test");
 
+test.use({ serviceWorkers: "block" });
+
 test.describe("Asset & Frame Loading Reliability", () => {
   test.beforeEach(async ({ page }) => {
     await page.goto("/");
@@ -78,5 +80,80 @@ test.describe("Asset & Frame Loading Reliability", () => {
     });
 
     expect(handledGracefully).toBe(true);
+    await expect(page.locator("#frameLayer use")).toHaveAttribute("href", "#icon-clapperboard");
+    await expect(page.locator("#frameStageLoader")).toBeHidden();
+  });
+
+  test("Preloaded frames are fully visible on the first paint", async ({ page }) => {
+    const paintedFrames = await page.evaluate(async () => {
+      UI.showScreen("gameScreen");
+      const frames = [GS.sections[0].frames[0], GS.sections.find(s => s.id === 3).frames[0]];
+      const images = await Promise.all(frames.map(frame => FrameDisplay.preloadImage(frame.content)));
+      const painted = [];
+      for (const [index, frame] of frames.entries()) {
+        FrameDisplay.reset();
+        const placeholder = document.getElementById("framePlaceholder");
+        const initialPlaceholderOpacity = getComputedStyle(placeholder).opacity;
+        FrameDisplay.showFrame(frame);
+        const img = document.querySelector("#imageContainer img");
+        await new Promise(requestAnimationFrame);
+        painted.push({
+          reused: img === images[index],
+          width: img?.naturalWidth || 0,
+          opacity: img && getComputedStyle(img).opacity,
+          initialPlaceholderOpacity,
+          placeholderOpacity: getComputedStyle(placeholder).opacity
+        });
+      }
+      return painted;
+    });
+
+    for (const frame of paintedFrames) {
+      expect(frame.reused).toBe(true);
+      expect(frame.width).toBeGreaterThan(0);
+      expect(frame.opacity).toBe("1");
+      expect(frame.initialPlaceholderOpacity).toBe("1");
+      expect(frame.placeholderOpacity).toBe("0");
+    }
+  });
+
+  test("A cold frame shares its preload and cannot replace a later round", async ({ page }) => {
+    const source = await page.evaluate(() =>
+      new URL(GS.sections[0].frames[0].content + "?slow-frame", location.href).href
+    );
+    let releaseFrame;
+    const gate = new Promise(resolve => { releaseFrame = resolve; });
+    await page.route(source, async route => {
+      await gate;
+      await route.continue();
+    });
+
+    try {
+      const shared = await page.evaluate(async source => {
+        UI.showScreen("gameScreen");
+        const [first, next] = GS.sections[0].frames;
+        await FrameDisplay.preloadImage(next.content);
+        window.slowFramePreload = FrameDisplay.preloadImage(source);
+        FrameDisplay.showFrame({ ...first, content: source });
+        return FrameDisplay.preloadImage(source) === window.slowFramePreload;
+      }, source);
+      expect(shared).toBe(true);
+      await expect(page.locator("#frameStageLoader")).toHaveCSS("display", "block");
+      await expect(page.locator("#framePlaceholder")).toHaveCSS("opacity", "1");
+
+      const nextSource = await page.evaluate(() => {
+        const next = GS.sections[0].frames[1];
+        FrameDisplay.showFrame(next);
+        return new URL(next.content, location.href).href;
+      });
+      await expect(page.locator("#frameStageLoader")).toBeHidden();
+      releaseFrame();
+      await page.evaluate(async () => { await window.slowFramePreload; });
+      const visibleFrame = page.locator("#imageContainer img");
+      await expect(visibleFrame).toHaveCount(1);
+      await expect(visibleFrame).toHaveJSProperty("src", nextSource);
+    } finally {
+      releaseFrame();
+    }
   });
 });

@@ -75,8 +75,14 @@ test.describe('Winner Screen & Home Screen Meme Removal & Winner Message Verific
         side.y + side.height <= victory.y ||
         side.y >= victory.y + victory.height
       ).toBe(true);
-      if (viewport.width <= 1090 || viewport.height <= 890) {
+      if (viewport.width >= 1200) {
+        expect(side.x + side.width).toBeLessThanOrEqual(victory.x);
+      }
+      if (viewport.width <= 1359 || viewport.height <= 890) {
         await expect(page.locator('#cwQrPillTriggerRight')).toBeVisible();
+      } else {
+        const rightQr = await page.locator('#cwQrPopupRight').boundingBox();
+        expect(victory.x + victory.width).toBeLessThanOrEqual(rightQr.x);
       }
       expect(box.x).toBeGreaterThanOrEqual(0);
       expect(box.x + box.width).toBeLessThanOrEqual(viewport.width);
