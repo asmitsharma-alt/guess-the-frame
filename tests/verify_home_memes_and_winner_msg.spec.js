@@ -39,83 +39,17 @@ test.describe('Winner Screen & Home Screen Meme Removal & Winner Message Verific
     expect(await memePillRight.count()).toBe(0);
   });
 
-  test('Vish Exposed sits outside the victory card and auto-plays after two seconds', async ({ page }) => {
-    for (const viewport of [
-      { width: 1280, height: 720 }, { width: 1440, height: 900 },
-      { width: 920, height: 680 }, { width: 390, height: 844 }
-    ]) {
-      await page.setViewportSize(viewport);
-      if (viewport.width < 900) await page.goto('/?bypass_restrict=1');
-      await page.evaluate(() => {
-        window.vishPlaybackStarted = null;
-        const video = document.getElementById('winnerVishVideo');
-        video.addEventListener('playing', () => {
-          window.vishPlaybackStarted = performance.now() - window.winnerOpenedAt;
-        }, { once: true });
-        window.winnerOpenedAt = performance.now();
-        WinnerScreen.show(GS.players);
-      });
-      await expect(page.locator('.cw-info-text')).toHaveText(
-        'Umeed hai ki aap sabko game khelne mein maza aaya hoga. Milte hain agle hafte!'
-      );
-      await expect(page.getByRole('region', { name: 'Vish Exposed' })).toBeVisible();
-      const clip = page.locator('#winnerVishVideo');
-      const videoCard = page.locator('.cw-vish-card');
-      const victoryCard = page.locator('.comic-winner-card');
-      await expect(victoryCard.locator('video')).toHaveCount(0);
-      await expect(clip).toBeVisible();
-      if (viewport.width >= 900) {
-        await expect.poll(async () => (await clip.boundingBox()).width).toBeCloseTo(432, 0);
-      }
-      const box = await clip.boundingBox();
-      const side = await videoCard.boundingBox();
-      const victory = await victoryCard.boundingBox();
-      expect(
-        side.x + side.width <= victory.x ||
-        side.y + side.height <= victory.y ||
-        side.y >= victory.y + victory.height
-      ).toBe(true);
-      if (viewport.width >= 1200) {
-        expect(side.x + side.width).toBeLessThanOrEqual(victory.x);
-      }
-      if (viewport.width <= 1359 || viewport.height <= 890) {
-        await expect(page.locator('#cwQrPillTriggerRight')).toBeVisible();
-      } else {
-        const rightQr = await page.locator('#cwQrPopupRight').boundingBox();
-        expect(victory.x + victory.width).toBeLessThanOrEqual(rightQr.x);
-      }
-      expect(box.x).toBeGreaterThanOrEqual(0);
-      expect(box.x + box.width).toBeLessThanOrEqual(viewport.width);
-      expect(box.y).toBeGreaterThanOrEqual(0);
-      expect(box.y + box.height).toBeLessThanOrEqual(viewport.height + 1);
-      await expect.poll(() => page.evaluate(() => window.vishPlaybackStarted)).toBeGreaterThanOrEqual(1990);
-      await expect.poll(() => clip.evaluate(video => video.currentTime)).toBeGreaterThan(0);
-      await page.evaluate(() => UI.showScreen('homeScreen'));
-      await expect.poll(() => clip.evaluate(video => video.paused)).toBe(true);
-    }
-  });
-
-  test('Vish Exposed falls back to muted autoplay when sound is blocked', async ({ page }) => {
+  test('Winner screen has no video cards and renders updated winner message', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 720 });
     await page.evaluate(() => {
-      const video = document.getElementById('winnerVishVideo');
-      const play = video.play.bind(video);
-      video.play = () => video.muted
-        ? play()
-        : Promise.reject(new DOMException('Autoplay with sound blocked', 'NotAllowedError'));
-      UI.showScreen('winnerScreen');
+      WinnerScreen.show(GS.players);
     });
-    const clip = page.locator('#winnerVishVideo');
-    await expect.poll(() => clip.evaluate(video => video.currentTime)).toBeGreaterThan(0);
-    expect(await clip.evaluate(video => video.muted)).toBe(true);
-  });
-
-  test('Leaving the winner page cancels pending autoplay', async ({ page }) => {
-    await page.evaluate(() => {
-      UI.showScreen('winnerScreen');
-      UI.showScreen('homeScreen');
-    });
-    expect(await page.evaluate(() => UI._vishPlaybackTimer)).toBeNull();
-    expect(await page.locator('#winnerVishVideo').evaluate(video => video.paused)).toBe(true);
+    await expect(page.locator('.cw-info-text')).toHaveText(
+      'Umeed hai ki aap sabko game khelne mein maza aaya hoga. Milte hain agle hafte!'
+    );
+    await expect(page.locator('#winnerVishVideo')).toHaveCount(0);
+    await expect(page.locator('.cw-vish-card')).toHaveCount(0);
+    await expect(page.locator('#winnerScreen video')).toHaveCount(0);
   });
 
   test('All three modes have the updated lineup and award points for aliases', async ({ page }) => {

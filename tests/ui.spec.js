@@ -8,17 +8,16 @@ test('Homepage loads correctly', async ({ page }) => {
   await expect(page.locator('.h-card-mp, .h-card-play').first()).toBeVisible();
 });
 
-test('The collage background appears only on the home page', async ({ page }) => {
+test('Default cinema background persists across home, lobby, and game screens', async ({ page }) => {
   await page.goto('/');
   const backdrop = page.locator('.bg-backdrop');
-  await expect(backdrop).toHaveCSS('background-image', /neon-miami-collage\.webp/);
-  await expect(backdrop).toHaveCSS('filter', 'none');
+  await expect(backdrop).toHaveCSS('background-image', /cinema_bg\.webp/);
   await page.evaluate(() => UI.showScreen('playerLobbyScreen'));
   await expect(backdrop).toHaveCSS('background-image', /cinema_bg\.webp/);
   await page.evaluate(() => UI.showScreen('gameScreen'));
   await expect(backdrop).toHaveCSS('background-image', /cinema_bg\.webp/);
   await page.evaluate(() => UI.showScreen('homeScreen'));
-  await expect(backdrop).toHaveCSS('background-image', /neon-miami-collage\.webp/);
+  await expect(backdrop).toHaveCSS('background-image', /cinema_bg\.webp/);
 });
 
 test('Primary screens do not create horizontal page overflow', async ({ page }) => {

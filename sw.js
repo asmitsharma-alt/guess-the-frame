@@ -1,19 +1,19 @@
 // Scoopcast Guess The Frame - Production Service Worker
 // Enables instant 0ms asset retrieval via Cache-First strategy
 
-const CACHE_NAME = 'gtf-cache-v7';
+const CACHE_NAME = 'gtf-cache-v8';
 const CORE_PRECACHE = [
   '/',
   '/index.html',
   '/css/tailwind.min.css',
-  '/bg/guess-the-frame-vi.webp',
-  '/bg/neon-miami-collage.webp',
+  '/bg/guess_the_frame.webp',
   '/bg/cinema_bg.webp',
   '/logo.png',
-  '/avvtar/aman.svg',
-  '/avvtar/amish.svg',
-  '/avvtar/aziz.svg',
-  '/avvtar/vish.svg'
+  '/avvtar/ayank.webp',
+  '/avvtar/ayush.webp',
+  '/avvtar/joel.webp',
+  '/avvtar/praggya.webp',
+  '/avvtar/ruhaan.webp'
 ];
 
 self.addEventListener('install', (event) => {

@@ -10,8 +10,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,700;0,9..40,800;0,9..40,900;1,9..40,400&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet">
-  <link rel="preload" as="image" href="bg/guess-the-frame-vi.webp" type="image/webp" fetchpriority="high">
-  <link rel="preload" as="image" href="bg/neon-miami-collage.webp" type="image/webp">
+  <link rel="preload" as="image" href="bg/guess_the_frame.webp" type="image/webp" fetchpriority="high">
+  <link rel="preload" as="image" href="bg/cinema_bg.webp" type="image/webp">
   <title>Guess The Frame </title>
   <meta name="description" content="Play Scoopcast Guess The Frame - The ultimate multiplayer movie frame trivia party game. Challenge your friends in real-time to guess iconic cinema frames!">
   <meta name="keywords" content="scoopcast, guess the frame, movie trivia, film frame guessing game, cinema party game, scoopcast live, asmit">
@@ -59,7 +59,6 @@
     }
 
     :root {
-      --screen-background: url('bg/cinema_bg.webp');
       /* ── CLAYMORPHISM PALETTE (light pastel) ── */
       --bg-dark: #e9e4ff;
       --bg-light: #ffe9f3;
@@ -87,12 +86,8 @@
       --clay-accent-2: #a06bd6;
     }
 
-    :root:has(#homeScreen.active) {
-      --screen-background: url('bg/neon-miami-collage.webp');
-    }
-
     html, body {
-      background: #F4EEDC var(--screen-background) no-repeat center center fixed !important;
+      background: #F4EEDC url('bg/cinema_bg.webp') no-repeat center center fixed !important;
       background-size: cover !important;
       -webkit-background-size: cover !important;
       overflow-x: hidden !important;
@@ -8114,7 +8109,7 @@
       left: -10px !important;
       width: calc(100vw + 20px) !important;
       height: calc(100vh + 20px) !important;
-      background: #F4EEDC var(--screen-background) no-repeat center center !important;
+      background: #F4EEDC url('bg/cinema_bg.webp') no-repeat center center !important;
       background-size: cover !important;
       -webkit-background-size: cover !important;
       filter: blur(3.5px) saturate(0.92) brightness(0.96) !important;
@@ -8138,18 +8133,6 @@
       background: radial-gradient(circle at 50% 48%, rgba(255, 253, 245, 0.65) 0%, rgba(255, 253, 245, 0.35) 45%, rgba(20, 20, 20, 0.18) 100%) !important;
       z-index: 0 !important;
       pointer-events: none !important;
-    }
-
-    body:has(#homeScreen.active) .bg-backdrop {
-      inset: 0 !important;
-      width: 100% !important;
-      height: 100% !important;
-      filter: none !important;
-      transform: none !important;
-    }
-
-    body:has(#homeScreen.active) .bg-focus-scrim {
-      background: radial-gradient(ellipse at 50% 48%, rgba(21, 9, 33, 0.42), rgba(21, 9, 33, 0.08) 76%) !important;
     }
 
     #app {
@@ -12011,21 +11994,12 @@
       justify-content: flex-start !important;
       overflow-y: auto !important;
     }
-    .cw-winner-layout {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      flex: 0 0 auto;
-      gap: 20px;
-      width: 100%;
-      max-width: 1040px;
-      margin: auto;
-    }
     .comic-winner-card {
       width: 100%;
       max-width: 1040px;
       height: 584px;
       max-height: 96vh;
+      margin: auto;
       background: #FAF7EE;
       border: 4px solid #000000;
       box-shadow: 8px 8px 0px #000000;
@@ -12157,72 +12131,10 @@
       padding: 12px 14px 12px;
       display: flex;
       flex-direction: column;
+      height: 254px;
+      overflow-y: auto;
+      scrollbar-width: thin;
       box-sizing: border-box;
-    }
-    .cw-vish-card {
-      flex: 0 0 auto;
-      width: min(100%, 452px);
-      box-sizing: border-box;
-      background: #ffd95e;
-      border: 3.5px solid #111827;
-      border-radius: 16px;
-      box-shadow: 5px 6px 0 #111827;
-      padding: 7px;
-    }
-    .cw-vish-card h2 {
-      margin: 0;
-      padding: 2px 4px 8px;
-      color: #111827;
-      font: 900 18px/1.15 'Space Grotesk', 'DM Sans', sans-serif;
-      letter-spacing: .8px;
-      text-transform: uppercase;
-    }
-    .cw-vish-card video {
-      display: block;
-      width: 100%;
-      aspect-ratio: 16 / 9;
-      border: 2px solid #111827;
-      border-radius: 9px;
-      background: #111827;
-    }
-    @media (min-width: 1200px) {
-      .cw-winner-layout {
-        flex-direction: row;
-        max-width: 1514px;
-      }
-      .cw-winner-layout .comic-winner-card {
-        flex: 1 1 auto;
-        min-width: 0;
-      }
-    }
-    .cw-winner-layout .cw-vish-card {
-      order: -1;
-    }
-    @media (min-width: 861px) and (max-width: 1090px), (min-width: 1200px) and (max-width: 1580px) {
-      .cw-winner-layout .cw-center-stage-grid {
-        grid-template-columns: minmax(112px, 0.85fr) auto minmax(150px, 1.15fr);
-        gap: 10px;
-      }
-      .cw-winner-layout .cw-stage-section {
-        gap: 8px;
-      }
-      .cw-winner-layout .runner-blue,
-      .cw-winner-layout .runner-orange {
-        width: clamp(92px, 6.8vw, 144px);
-      }
-      .cw-winner-layout .runner-gold {
-        width: clamp(110px, 8.2vw, 172px);
-      }
-      .cw-winner-layout .runner-nameplate {
-        font-size: clamp(11px, 0.9vw, 14px);
-      }
-      .cw-winner-layout .cw-credits-pill-bar {
-        flex-wrap: wrap;
-        padding-inline: 12px;
-      }
-      .cw-winner-layout .cw-credit-names {
-        white-space: normal;
-      }
     }
     .cw-info-header {
       display: flex;
@@ -12525,7 +12437,7 @@
       animation: pillPulse 1.8s infinite;
     }
 
-    @media (min-width: 1560px) {
+    @media (min-width: 1480px) {
       #cwQrPopup {
         top: 24px;
         transform: rotate(-1.5deg);
@@ -12534,7 +12446,7 @@
       #cwQrPopupRight {
         top: 24px;
         transform: rotate(1.5deg);
-        right: 24px;
+        right: max(24px, calc(50vw - 520px - 295px));
       }
       #cwQrPillTrigger {
         top: 24px;
@@ -12544,7 +12456,7 @@
       #cwQrPillTriggerRight {
         top: 24px;
         transform: rotate(2deg);
-        right: 24px;
+        right: max(24px, calc(50vw - 520px - 220px));
       }
       .cw-meme-popup-left {
         bottom: 24px;
@@ -12561,25 +12473,6 @@
       .cw-meme-pill-right {
         bottom: 24px;
         right: max(24px, calc(50vw - 520px - 220px));
-      }
-    }
-    @media (min-width: 1360px) and (max-width: 1559px) and (min-height: 891px) {
-      #winnerScreen {
-        padding-right: 252px !important;
-      }
-      #cwQrPopupRight {
-        width: 224px;
-        right: 16px;
-        top: 16px;
-      }
-      #cwQrPopupRight .cw-qr-canvas-wrap {
-        width: 142px;
-        height: 142px;
-      }
-    }
-    @media (min-width: 1560px) and (min-height: 891px) {
-      #winnerScreen {
-        padding-right: 312px !important;
       }
     }
 
@@ -14039,33 +13932,6 @@
       }
     }
 
-    #matchIntroScreen.active {
-      position: fixed !important;
-      inset: 0;
-      height: 100dvh;
-      min-height: 0 !important;
-      z-index: 100000000;
-      align-items: center;
-      justify-content: center;
-      background: #000;
-      isolation: isolate;
-    }
-    body.in-match-intro > :not(#matchIntroScreen) { display: none !important; }
-    #matchIntroVideo { width: 100%; height: 100%; object-fit: cover; }
-    #matchIntroCountdown {
-      position: absolute;
-      display: grid;
-      place-items: center;
-      min-width: 1.9em;
-      min-height: 1.9em;
-      border: 1px solid #f3c6e1;
-      border-radius: 0.25em;
-      color: #fff;
-      background: rgba(24, 7, 35, 0.88);
-      font: 900 clamp(2rem, 5vw, 3rem)/1 system-ui, sans-serif;
-      font-variant-numeric: tabular-nums;
-    }
-    #matchIntroCountdown[hidden] { display: none; }
   </style>
   <!-- Appwrite Web SDK & QRCode for Online Multiplayer -->
   <script src="https://cdn.jsdelivr.net/npm/appwrite@14.0.1"></script>
@@ -14074,12 +13940,6 @@
 </head>
 
 <body>
-  <section id="matchIntroScreen" class="screen" aria-label="Match intro">
-    <video id="matchIntroVideo" playsinline preload="none" tabindex="0"
-      aria-label="Guess the Frame intro. Activate for fullscreen and sound."
-      onclick="MatchIntro.activate(event)" onkeydown="MatchIntro.activate(event)"></video>
-    <span id="matchIntroCountdown" role="status" aria-label="Seconds until round one" hidden></span>
-  </section>
   <svg style="display: none;">
     <defs>
       <symbol id="icon-clipboard-list" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
@@ -14425,8 +14285,8 @@
       <!-- Hero Logo Image -->
       <h1 class="h-hero m-0 p-0 leading-none">
         <picture>
-          <source srcset="bg/guess-the-frame-vi.webp" type="image/webp">
-          <img src="bg/guess-the-frame-vi.webp" alt="Guess The Frame VI" class="h-logo-img" decoding="async" fetchpriority="high" loading="eager" />
+          <source srcset="bg/guess_the_frame.webp" type="image/webp">
+          <img src="bg/guess_the_frame.webp" alt="Guess The Frame by Asmit" class="h-logo-img" decoding="async" fetchpriority="high" loading="eager" />
         </picture>
       </h1>
 
@@ -14478,21 +14338,25 @@
         <div class="mp-form-group">
           <label class="mp-label">Select Your Animated Avatar</label>
           <div class="mp-avatar-grid">
-            <div class="mp-avatar-option selected" data-avatar="aman" onclick="MultiplayerEngine.selectAvatar(this, 'host')">
-              <img src="avvtar/aman.svg" alt="Aman" />
-              <div class="mp-avatar-name">Aman</div>
+            <div class="mp-avatar-option selected" data-avatar="ayank" onclick="MultiplayerEngine.selectAvatar(this, 'host')">
+              <img src="avvtar/ayank.webp" alt="Ayank" />
+              <div class="mp-avatar-name">Ayank</div>
             </div>
-            <div class="mp-avatar-option" data-avatar="aziz" onclick="MultiplayerEngine.selectAvatar(this, 'host')">
-              <img src="avvtar/aziz.svg" alt="Aziz" />
-              <div class="mp-avatar-name">Aziz</div>
+            <div class="mp-avatar-option" data-avatar="ayush" onclick="MultiplayerEngine.selectAvatar(this, 'host')">
+              <img src="avvtar/ayush.webp" alt="Ayush" />
+              <div class="mp-avatar-name">Ayush</div>
             </div>
-            <div class="mp-avatar-option" data-avatar="vish" onclick="MultiplayerEngine.selectAvatar(this, 'host')">
-              <img src="avvtar/vish.svg" alt="Vish" />
-              <div class="mp-avatar-name">Vish</div>
+            <div class="mp-avatar-option" data-avatar="joel" onclick="MultiplayerEngine.selectAvatar(this, 'host')">
+              <img src="avvtar/joel.webp" alt="Joel" />
+              <div class="mp-avatar-name">Joel</div>
             </div>
-            <div class="mp-avatar-option" data-avatar="amish" onclick="MultiplayerEngine.selectAvatar(this, 'host')">
-              <img src="avvtar/amish.svg" alt="Amish" />
-              <div class="mp-avatar-name">Amish</div>
+            <div class="mp-avatar-option" data-avatar="praggya" onclick="MultiplayerEngine.selectAvatar(this, 'host')">
+              <img src="avvtar/praggya.webp" alt="Praggya" />
+              <div class="mp-avatar-name">Praggya</div>
+            </div>
+            <div class="mp-avatar-option" data-avatar="ruhaan" onclick="MultiplayerEngine.selectAvatar(this, 'host')">
+              <img src="avvtar/ruhaan.webp" alt="Ruhaan" />
+              <div class="mp-avatar-name">Ruhaan</div>
             </div>
           </div>
         </div>
@@ -14520,21 +14384,25 @@
         <div class="mp-form-group">
           <label class="mp-label">Select Your Animated Avatar</label>
           <div class="mp-avatar-grid">
-            <div class="mp-avatar-option selected" data-avatar="aman" onclick="MultiplayerEngine.selectAvatar(this, 'join')">
-              <img src="avvtar/aman.svg" alt="Aman" />
-              <div class="mp-avatar-name">Aman</div>
+            <div class="mp-avatar-option selected" data-avatar="ayank" onclick="MultiplayerEngine.selectAvatar(this, 'join')">
+              <img src="avvtar/ayank.webp" alt="Ayank" />
+              <div class="mp-avatar-name">Ayank</div>
             </div>
-            <div class="mp-avatar-option" data-avatar="aziz" onclick="MultiplayerEngine.selectAvatar(this, 'join')">
-              <img src="avvtar/aziz.svg" alt="Aziz" />
-              <div class="mp-avatar-name">Aziz</div>
+            <div class="mp-avatar-option" data-avatar="ayush" onclick="MultiplayerEngine.selectAvatar(this, 'join')">
+              <img src="avvtar/ayush.webp" alt="Ayush" />
+              <div class="mp-avatar-name">Ayush</div>
             </div>
-            <div class="mp-avatar-option" data-avatar="vish" onclick="MultiplayerEngine.selectAvatar(this, 'join')">
-              <img src="avvtar/vish.svg" alt="Vish" />
-              <div class="mp-avatar-name">Vish</div>
+            <div class="mp-avatar-option" data-avatar="joel" onclick="MultiplayerEngine.selectAvatar(this, 'join')">
+              <img src="avvtar/joel.webp" alt="Joel" />
+              <div class="mp-avatar-name">Joel</div>
             </div>
-            <div class="mp-avatar-option" data-avatar="amish" onclick="MultiplayerEngine.selectAvatar(this, 'join')">
-              <img src="avvtar/amish.svg" alt="Amish" />
-              <div class="mp-avatar-name">Amish</div>
+            <div class="mp-avatar-option" data-avatar="praggya" onclick="MultiplayerEngine.selectAvatar(this, 'join')">
+              <img src="avvtar/praggya.webp" alt="Praggya" />
+              <div class="mp-avatar-name">Praggya</div>
+            </div>
+            <div class="mp-avatar-option" data-avatar="ruhaan" onclick="MultiplayerEngine.selectAvatar(this, 'join')">
+              <img src="avvtar/ruhaan.webp" alt="Ruhaan" />
+              <div class="mp-avatar-name">Ruhaan</div>
             </div>
           </div>
         </div>
@@ -14558,10 +14426,10 @@
         <div style="background: #fafaf4; border: 3px solid #1a1a1a; border-radius: 12px; padding: 14px; margin-bottom: 16px; box-shadow: 4px 4px 0 #1a1a1a; display: flex; align-items: center; justify-content: space-between; gap: 12px;">
           <div style="display: flex; align-items: center; gap: 12px;">
             <div id="rejoinAvatarContainer" style="width: 52px; height: 52px; border-radius: 50%; border: 3px solid #1a1a1a; overflow: hidden; display: flex; align-items: center; justify-content: center; background: #FF6B9D;">
-              <img id="rejoinAvatarImg" src="avvtar/aman.svg" style="width: 100%; height: 100%; object-fit: cover;" alt="Avatar" />
+              <img id="rejoinAvatarImg" src="avvtar/ayank.webp" style="width: 100%; height: 100%; object-fit: cover;" alt="Avatar" />
             </div>
             <div style="text-align: left;">
-              <div id="rejoinPlayerName" style="font-size: 16px; font-weight: 900; color: #1a1a1a; text-transform: uppercase;">AMAN</div>
+              <div id="rejoinPlayerName" style="font-size: 16px; font-weight: 900; color: #1a1a1a; text-transform: uppercase;">AYANK</div>
               <div id="rejoinRoleTag" style="font-size: 11px; font-weight: 800; color: #666; text-transform: uppercase;">Player</div>
             </div>
           </div>
@@ -15361,7 +15229,6 @@
           <div id="winnerScreen" class="screen">
     <div class="comic-confetti-layer" id="confettiBox" aria-hidden="true"></div>
 
-    <div class="cw-winner-layout">
     <div class="comic-winner-card">
       
       <!-- Corner Accent Polygons from Mockup -->
@@ -15581,12 +15448,6 @@
       </div>
 
     </div><!-- /.comic-winner-card -->
-
-      <section class="cw-vish-card" aria-labelledby="vishExposedTitle">
-        <h2 id="vishExposedTitle">Vish Exposed</h2>
-        <video id="winnerVishVideo" src="media/vish-exposed.mp4" poster="media/vish-exposed.webp" aria-labelledby="vishExposedTitle" controls playsinline preload="none"></video>
-      </section>
-    </div><!-- /.cw-winner-layout -->
 
 <!-- Left QR Code box removed per user request -->
 
@@ -16113,7 +15974,7 @@
             playerId: player.id,
             roomId: 'room_' + roomCode,
             name: player.name || 'Player',
-            avatar: player.avatar || 'aman',
+            avatar: player.avatar || 'ayank',
             status: 'connected',
             score: player.score || 0,
             isHost: !!player.isHost,
@@ -16213,60 +16074,66 @@
 
     /* ═══ PLAYER LOBBY ═══ */
     const AVATAR_MAP = {
-      aman: {
-        color: '#FF6B9D',
-        bg: '#FF6B9D',
-        img: 'avvtar/aman.svg',
-        name: 'Aman'
-      },
-      aziz: {
-        color: '#84CC16',
-        bg: '#84CC16',
-        img: 'avvtar/aziz.svg',
-        name: 'Aziz'
-      },
-      vish: {
-        color: '#3B82F6',
-        bg: '#3B82F6',
-        img: 'avvtar/vish.svg',
-        name: 'Vish'
-      },
-      amish: {
-        color: '#FACC15',
-        bg: '#FACC15',
-        img: 'avvtar/amish.svg',
-        name: 'Amish'
-      },
-      // Aliases
       ayank: {
         color: '#FF6B9D',
         bg: '#FF6B9D',
-        img: 'avvtar/aman.svg',
-        name: 'Aman'
+        img: 'avvtar/ayank.webp',
+        name: 'Ayank'
       },
       ayush: {
         color: '#3B82F6',
         bg: '#3B82F6',
-        img: 'avvtar/vish.svg',
-        name: 'Vish'
+        img: 'avvtar/ayush.webp',
+        name: 'Ayush'
       },
       joel: {
         color: '#84CC16',
         bg: '#84CC16',
-        img: 'avvtar/aziz.svg',
-        name: 'Aziz'
+        img: 'avvtar/joel.webp',
+        name: 'Joel'
       },
       praggya: {
         color: '#FACC15',
         bg: '#FACC15',
-        img: 'avvtar/amish.svg',
-        name: 'Amish'
+        img: 'avvtar/praggya.webp',
+        name: 'Praggya'
+      },
+      praagya: {
+        color: '#FACC15',
+        bg: '#FACC15',
+        img: 'avvtar/praggya.webp',
+        name: 'Praggya'
       },
       ruhaan: {
         color: '#A855F7',
         bg: '#A855F7',
-        img: 'avvtar/aman.svg',
-        name: 'Aman'
+        img: 'avvtar/ruhaan.webp',
+        name: 'Ruhaan'
+      },
+      // Backward compatibility aliases
+      aman: {
+        color: '#FF6B9D',
+        bg: '#FF6B9D',
+        img: 'avvtar/ayank.webp',
+        name: 'Ayank'
+      },
+      vish: {
+        color: '#3B82F6',
+        bg: '#3B82F6',
+        img: 'avvtar/ayush.webp',
+        name: 'Ayush'
+      },
+      aziz: {
+        color: '#84CC16',
+        bg: '#84CC16',
+        img: 'avvtar/joel.webp',
+        name: 'Joel'
+      },
+      amish: {
+        color: '#FACC15',
+        bg: '#FACC15',
+        img: 'avvtar/praggya.webp',
+        name: 'Praggya'
       }
     };
 
@@ -16384,9 +16251,9 @@
         if (list) {
           const playersHtml = GS.players.map((p, i) => {
             const isH = !!p.isHost;
-            const rawAv = (p.avatar || (p.name && p.name.toLowerCase()) || 'aman');
+            const rawAv = (p.avatar || (p.name && p.name.toLowerCase()) || 'ayank');
             const avKey = String(rawAv).toLowerCase().replace(/[^a-z0-9]/g, '');
-            const avConfig = (typeof AVATAR_MAP !== 'undefined' && AVATAR_MAP[avKey]) ? AVATAR_MAP[avKey] : { bg: bgOrder[i % bgOrder.length], img: 'avvtar/aman.svg', color: '#FF6B9D' };
+            const avConfig = (typeof AVATAR_MAP !== 'undefined' && AVATAR_MAP[avKey]) ? AVATAR_MAP[avKey] : { bg: bgOrder[i % bgOrder.length], img: 'avvtar/ayank.webp', color: '#FF6B9D' };
             const safeName = SecurityUtil.escapeHtml(p.name || `Player ${i+1}`);
             const isMe = (MultiplayerEngine.isHost ? (p.isHost || p.id === MultiplayerEngine.playerId || i === 0) : (p.id === MultiplayerEngine.playerId || p.name === MultiplayerEngine.playerName));
             const canRemove = MultiplayerEngine.isHost && GS.players.length > 1 && !p.isHost && p.id !== MultiplayerEngine.playerId;
@@ -16405,7 +16272,7 @@
                   <button type="button" onclick="PlayerLobby.remove(${i})" class="absolute -top-2.5 -right-2.5 bg-[#ff6b6b] text-white hover:bg-red-600 border-2 border-on-surface w-6 h-6 rounded-full flex items-center justify-center text-xs font-black shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] active:translate-y-[1px] transition-all z-10 cursor-pointer" title="Remove Player">✕</button>
                 ` : ''}
                 <div class="w-20 h-20 sm:w-24 sm:h-24 rounded-full border-4 border-on-surface overflow-hidden mb-3 flex items-center justify-center shadow-[2px_2px_0px_0px_rgba(0,0,0,1)]" style="background-color: ${avConfig.color};">
-                  <img class="w-full h-full object-cover" src="${avConfig.img}" alt="${safeName}" onerror="this.onerror=null;this.src='avvtar/aman.svg'"/>
+                  <img class="w-full h-full object-cover" src="${avConfig.img}" alt="${safeName}" onerror="this.onerror=null;this.src='avvtar/ayank.webp'"/>
                 </div>
                 ${isMe ? `
                   <div class="relative w-full max-w-[140px] flex items-center group">
@@ -16812,7 +16679,7 @@
 
       start() {
         if (MultiplayerEngine.isHost) {
-          MultiplayerEngine.startMatch({ showIntro: true });
+          MultiplayerEngine.startMatch();
         }
       },
 
@@ -17239,10 +17106,10 @@
         }
       ],
       players: [
-        { name: 'AMAN', score: 0, avatar: 'aman', avatarImg: 'avvtar/aman.svg' },
-        { name: 'AZIZ', score: 0, avatar: 'aziz', avatarImg: 'avvtar/aziz.svg' },
-        { name: 'VISH', score: 0, avatar: 'vish', avatarImg: 'avvtar/vish.svg' },
-        { name: 'AMISH', score: 0, avatar: 'amish', avatarImg: 'avvtar/amish.svg' }
+        { name: 'AYANK', score: 0, avatar: 'ayank', avatarImg: 'avvtar/ayank.webp' },
+        { name: 'AYUSH', score: 0, avatar: 'ayush', avatarImg: 'avvtar/ayush.webp' },
+        { name: 'JOEL', score: 0, avatar: 'joel', avatarImg: 'avvtar/joel.webp' },
+        { name: 'PRAGGYA', score: 0, avatar: 'praggya', avatarImg: 'avvtar/praggya.webp' }
       ],
       judge: { totalRounds: 0, totalPlayers: 0, roundsPerJudge: 1, globalRoundIndex: 0, currentJudge: null, currentJudgeIndex: -1, currentJudgeRoundsServed: 0, usedJudges: [], cycleCount: 0, judgeAnswered: false, judgeRewardGiven: false },
       scoring: { locked: false, completed: false },
@@ -17288,7 +17155,7 @@
     /* ═══ AVATAR HELPER ═══ */
     function renderAvatar(p, type) {
       const safeName = SecurityUtil.escapeHtml(p && p.name || '');
-      const rawAv = (p && (p.avatar || (p.name && p.name.toLowerCase())) || 'aman');
+      const rawAv = (p && (p.avatar || (p.name && p.name.toLowerCase())) || 'ayank');
       const avKey = String(rawAv).toLowerCase().replace(/[^a-z0-9]/g, '');
 
       let avSrc = (p && p.avatarImg) || '';
@@ -17296,10 +17163,10 @@
         avSrc = AVATAR_MAP[avKey].img;
       }
       if (!avSrc) {
-        avSrc = 'avvtar/aman.svg';
+        avSrc = 'avvtar/ayank.webp';
       }
 
-      return `<img src="${SecurityUtil.escapeHtml(avSrc)}" alt="${safeName}" class="av-img-elem" style="width:100%;height:100%;max-width:100%;max-height:100%;object-fit:cover;object-position:center;border-radius:50%;display:block;" onerror="this.onerror=null;this.src='avvtar/aman.svg';">`;
+      return `<img src="${SecurityUtil.escapeHtml(avSrc)}" alt="${safeName}" class="av-img-elem" style="width:100%;height:100%;max-width:100%;max-height:100%;object-fit:cover;object-position:center;border-radius:50%;display:block;" onerror="this.onerror=null;this.src='avvtar/ayank.webp';">`;
     }
     window.renderAvatar = renderAvatar;
 
@@ -18533,7 +18400,7 @@
           if (typeof senderAvatar === 'string' && senderAvatar.trim()) {
             const trimmed = senderAvatar.trim();
             if (trimmed.startsWith('avvtar/') || trimmed.startsWith('http') || trimmed.startsWith('data:')) {
-              src = trimmed.replace(/\.png$/i, '.svg');
+              src = trimmed.replace(/\.png$/i, '.webp');
             }
           }
 
@@ -18558,29 +18425,30 @@
 
           // 3. Fallback resolution via AVATAR_MAP or known direct mappings
           if (!src) {
-            const rawKey = String(senderAvatar || senderName || 'aman').toLowerCase().replace(/[^a-z0-9]/g, '');
+            const rawKey = String(senderAvatar || senderName || 'ayank').toLowerCase().replace(/[^a-z0-9]/g, '');
             if (typeof AVATAR_MAP !== 'undefined' && AVATAR_MAP[rawKey]) {
               src = AVATAR_MAP[rawKey].img;
               bg = AVATAR_MAP[rawKey].bg || AVATAR_MAP[rawKey].color || bg;
             } else {
               const directMap = {
-                aman: { img: 'avvtar/aman.svg', bg: '#FF6B9D' },
-                aziz: { img: 'avvtar/aziz.svg', bg: '#84CC16' },
-                vish: { img: 'avvtar/vish.svg', bg: '#3B82F6' },
-                amish: { img: 'avvtar/amish.svg', bg: '#FACC15' },
-                ayank: { img: 'avvtar/aman.svg', bg: '#FF6B9D' },
-                joel: { img: 'avvtar/aziz.svg', bg: '#84CC16' },
-                ayush: { img: 'avvtar/vish.svg', bg: '#3B82F6' },
-                praggya: { img: 'avvtar/amish.svg', bg: '#FACC15' },
-                ruhaan: { img: 'avvtar/aman.svg', bg: '#A855F7' }
+                ayank: { img: 'avvtar/ayank.webp', bg: '#FF6B9D' },
+                ayush: { img: 'avvtar/ayush.webp', bg: '#3B82F6' },
+                joel: { img: 'avvtar/joel.webp', bg: '#84CC16' },
+                praggya: { img: 'avvtar/praggya.webp', bg: '#FACC15' },
+                praagya: { img: 'avvtar/praggya.webp', bg: '#FACC15' },
+                ruhaan: { img: 'avvtar/ruhaan.webp', bg: '#A855F7' },
+                aman: { img: 'avvtar/ayank.webp', bg: '#FF6B9D' },
+                vish: { img: 'avvtar/ayush.webp', bg: '#3B82F6' },
+                aziz: { img: 'avvtar/joel.webp', bg: '#84CC16' },
+                amish: { img: 'avvtar/praggya.webp', bg: '#FACC15' }
               };
-              const mapped = directMap[rawKey] || directMap.aman;
+              const mapped = directMap[rawKey] || directMap.ayank;
               src = mapped.img;
               bg = mapped.bg;
             }
           }
 
-          if (!src) src = 'avvtar/aman.svg';
+          if (!src) src = 'avvtar/ayank.webp';
           return { src, bg };
         };
 
@@ -18612,7 +18480,7 @@
           msgEl.className = 'chat-msg';
           msgEl.id = 'chatMsg_' + safeMsgId;
           msgEl.innerHTML = '<div class="chat-avatar" style="background-color:' + SecurityUtil.escapeHtml(safeAvatarBg) + ';">' +
-            '<img src="' + SecurityUtil.escapeHtml(safeAvatarSrc) + '" alt="' + SecurityUtil.escapeHtml(msg.senderName) + '" onerror="this.onerror=null;this.src=\'avvtar/aman.svg\'" />' +
+            '<img src="' + SecurityUtil.escapeHtml(safeAvatarSrc) + '" alt="' + SecurityUtil.escapeHtml(msg.senderName) + '" onerror="this.onerror=null;this.src=\'avvtar/ayank.webp\'" />' +
             '</div>' +
             '<div class="chat-msg-body">' +
             '<div class="chat-msg-header">' +
@@ -18636,7 +18504,7 @@
           const lobbyEl = document.createElement('div');
           lobbyEl.className = 'chat-msg';
           lobbyEl.innerHTML = '<div class="chat-avatar" style="background-color:' + SecurityUtil.escapeHtml(safeAvatarBg) + ';">' +
-            '<img src="' + SecurityUtil.escapeHtml(safeAvatarSrc) + '" alt="' + SecurityUtil.escapeHtml(msg.senderName) + '" onerror="this.onerror=null;this.src=\'avvtar/aman.svg\'" />' +
+            '<img src="' + SecurityUtil.escapeHtml(safeAvatarSrc) + '" alt="' + SecurityUtil.escapeHtml(msg.senderName) + '" onerror="this.onerror=null;this.src=\'avvtar/ayank.webp\'" />' +
             '</div>' +
             '<div class="chat-msg-body">' +
             '<div class="chat-msg-header">' +
@@ -18909,144 +18777,6 @@
       }
     };
 
-    const MatchIntro = {
-      url: 'media/guess-the-frame-intro.mp4',
-      durationMs: 23934,
-      playbackGraceMs: 350,
-      countdownMs: 3000,
-      download: null,
-      objectUrl: null,
-      timer: null,
-      run: null,
-
-      get totalDurationMs() {
-        return this.durationMs + this.playbackGraceMs + this.countdownMs;
-      },
-
-      preload() {
-        if (!this.download) {
-          this.download = this.prepareVideo().catch(() => {
-            this.download = null;
-            return false;
-          });
-        }
-        return this.download;
-      },
-
-      async prepareVideo() {
-        const response = await fetch(this.url, { signal: AbortSignal.timeout(180000) });
-        if (!response.ok || response.status === 206) throw new Error('Incomplete intro download');
-        const blob = await response.blob();
-        if (this.run) throw new Error('Intro playback already started');
-        const video = document.getElementById('matchIntroVideo');
-        const source = URL.createObjectURL(blob);
-        try {
-          const listeners = new AbortController();
-          const timeout = setTimeout(() => listeners.abort(), 12000);
-          try {
-            await new Promise((resolve, reject) => {
-              const options = { once: true, signal: listeners.signal };
-              const fail = () => reject(new Error('Intro cannot play'));
-              listeners.signal.addEventListener('abort', fail, { once: true });
-              video.addEventListener('canplay', resolve, options);
-              video.addEventListener('error', fail, options);
-              video.preload = 'auto';
-              video.src = source;
-            });
-          } finally {
-            clearTimeout(timeout);
-            listeners.abort();
-          }
-          this.objectUrl = source;
-          return true;
-        } catch (error) {
-          URL.revokeObjectURL(source);
-          throw error;
-        }
-      },
-
-      show(localStartsAt, onFinish) {
-        this.stop();
-        this.preload();
-        const video = document.getElementById('matchIntroVideo');
-        const countdown = document.getElementById('matchIntroCountdown');
-        const source = this.objectUrl || this.url;
-        if (video.getAttribute('src') !== source) video.src = source;
-        const run = { localStartsAt, pending: false, blocked: false };
-        this.run = run;
-        video.muted = false;
-        UI.showScreen('matchIntroScreen');
-
-        const update = () => {
-          const elapsed = Date.now() - localStartsAt;
-          const remaining = this.totalDurationMs - elapsed;
-          if (remaining <= 0) {
-            video.pause();
-            if (onFinish()) return;
-          } else if (remaining <= this.countdownMs) {
-            const seconds = String(Math.ceil(remaining / 1000));
-            if (countdown.textContent !== seconds) countdown.textContent = seconds;
-            if (countdown.hidden) {
-              video.pause();
-              countdown.hidden = false;
-            }
-          } else if (elapsed >= 0) {
-            const target = Math.min(elapsed, this.durationMs) / 1000;
-            if (video.readyState >= 2 && !video.seeking && !video.ended &&
-                Math.abs(target - video.currentTime) > 0.3 && target < video.duration - 0.15) {
-              video.currentTime = target;
-            }
-            if (!video.error && video.paused && !video.ended && !run.pending && !run.blocked) {
-              run.pending = true;
-              video.play().catch(() => {
-                if (this.run !== run || video.error || !video.paused) return;
-                video.muted = true;
-                return video.play().catch(() => { run.blocked = true; });
-              }).finally(() => { run.pending = false; });
-            }
-          }
-          this.timer = setTimeout(update, elapsed < 0 ? Math.min(100, -elapsed) : 100);
-        };
-        update();
-      },
-
-      activate(event) {
-        if (event.type === 'keydown') {
-          if (event.key !== 'Enter' && event.key !== ' ') return;
-          event.preventDefault();
-          event.stopPropagation();
-        }
-        const run = this.run;
-        if (!run) return;
-        const video = event.currentTarget;
-        const screen = video.parentElement;
-        video.muted = false;
-        const elapsed = Date.now() - run.localStartsAt;
-        if (elapsed >= 0 && elapsed < this.durationMs && !video.ended) {
-          video.play().then(() => { run.blocked = false; }).catch(() => {
-            if (this.run === run) video.muted = true;
-          });
-        }
-        if (!document.fullscreenElement && screen.requestFullscreen) {
-          screen.requestFullscreen().then(() => {
-            if (this.run !== run && document.fullscreenElement === screen) return document.exitFullscreen();
-          }).catch(() => {});
-        }
-      },
-
-      stop() {
-        clearTimeout(this.timer);
-        this.run = null;
-        const video = document.getElementById('matchIntroVideo');
-        video.pause();
-        video.currentTime = 0;
-        const countdown = document.getElementById('matchIntroCountdown');
-        countdown.hidden = true;
-        countdown.textContent = '';
-        if (document.fullscreenElement === video.parentElement) document.exitFullscreen().catch(() => {});
-      }
-    };
-
     const LobbyAssets = {
       status: { ready: false, progress: 0, failed: false },
       pending: null,
@@ -19055,32 +18785,9 @@
       preload() {
         if (this.pending || this.status.ready) return;
         clearTimeout(this.retryTimer);
-        let frameProgress = 0;
-        let introReady = false;
-        let introPromise = null;
-        const reportProgress = () => {
-          const progress = Math.min(99, Math.floor(frameProgress * 0.75) + (introReady ? 25 : 0));
-          this.report({ ready: false, progress, failed: false });
-        };
-        // Start downloading the 13MB intro video only after Tier-1 match frames settle
-        // so active gameplay stills get 100% uncontested network bandwidth first.
-        const ensureIntroPreload = () => {
-          if (!introPromise) {
-            introPromise = MatchIntro.preload().then(ready => {
-              introReady = ready;
-              reportProgress();
-              return ready;
-            });
-          }
-          return introPromise;
-        };
-        const frames = FrameDisplay.preloadAll(({ percent }) => {
-          frameProgress = percent;
-          reportProgress();
-        }, ensureIntroPreload).catch(() => false);
-        this.pending = frames.then(async framesReady => {
-          const videoReady = await ensureIntroPreload();
-          const ready = videoReady && framesReady;
+        this.pending = FrameDisplay.preloadAll(({ percent }) => {
+          this.report({ ready: false, progress: Math.min(99, percent), failed: false });
+        }).then(ready => {
           this.report({ ready, progress: ready ? 100 : this.status.progress, failed: !ready });
           if (!ready && MultiplayerEngine.roomCode && !MultiplayerEngine.isMatchActive) {
             this.retryTimer = setTimeout(() => {
@@ -19105,9 +18812,9 @@
       roomCode: null,
       playerId: null,
       playerName: 'Player',
-      playerAvatar: 'aman',
+      playerAvatar: 'ayank',
       isHost: false,
-      selectedAvatarForModal: 'aman',
+      selectedAvatarForModal: 'ayank',
       currentMaskedHint: null,
       currentRoundWinners: [],
       currentPlaylist: [],
@@ -19139,7 +18846,6 @@
       },
       clientHeartbeatTimer: null,
       presenceWatchdogTimer: null,
-      _introStartsAt: null,
       _clockSync: null,
       _lastRoundMessageAt: 0,
       _roundIntroTimer: null,
@@ -19186,8 +18892,7 @@
             isHost: this.isHost,
             isMatchActive: !!this.isMatchActive,
             isRoundFinished: !!this.isRoundFinished,
-            gameState: this._introStartsAt ? 'intro' : this.isMatchActive ? (this.isRoundFinished ? 'round_end' : 'playing') : 'lobby',
-            introStartsAt: this._introStartsAt,
+            gameState: this.isMatchActive ? (this.isRoundFinished ? 'round_end' : 'playing') : 'lobby',
             currentPlayIndex: this.currentPlayIndex || 0,
             currentPlaylist: (this.currentPlaylist && this.currentPlaylist.length > 0) ? this.currentPlaylist : [],
             hostSettings: this.hostSettings || null,
@@ -19243,15 +18948,15 @@
         const avImg = document.getElementById('rejoinAvatarImg');
         const avContainer = document.getElementById('rejoinAvatarContainer');
 
-        const av = (session.playerAvatar || 'aman').toLowerCase().replace(/[^a-z0-9]/g, '');
-        const avConfig = (typeof AVATAR_MAP !== 'undefined' && AVATAR_MAP[av]) ? AVATAR_MAP[av] : { color: '#FF6B9D', img: `avvtar/${av}.svg` };
+        const av = (session.playerAvatar || 'ayank').toLowerCase().replace(/[^a-z0-9]/g, '');
+        const avConfig = (typeof AVATAR_MAP !== 'undefined' && AVATAR_MAP[av]) ? AVATAR_MAP[av] : { color: '#FF6B9D', img: `avvtar/${av}.webp` };
 
         if (codeEl) codeEl.textContent = session.roomCode;
         if (nameEl) nameEl.textContent = session.playerName || this.getAvatarDisplayName(av);
         if (roleEl) roleEl.textContent = session.isHost ? 'Host 👑' : 'Player';
         if (avImg) {
-          avImg.src = avConfig.img || `avvtar/${av}.svg`;
-          avImg.onerror = function() { this.onerror = null; this.src = 'avvtar/aman.svg'; };
+          avImg.src = avConfig.img || `avvtar/${av}.webp`;
+          avImg.onerror = function() { this.onerror = null; this.src = 'avvtar/ayank.webp'; };
         }
         if (avContainer) avContainer.style.backgroundColor = avConfig.color || avConfig.bg || '#FF6B9D';
 
@@ -19394,23 +19099,24 @@
 
       getAvatarDisplayName(av) {
         const map = {
+          ayank: 'Ayank',
+          ayush: 'Ayush',
+          joel: 'Joel',
+          praggya: 'Praggya',
+          praagya: 'Praggya',
+          ruhaan: 'Ruhaan',
           aman: 'Aman',
           aziz: 'Aziz',
           vish: 'Vish',
-          amish: 'Amish',
-          ayank: 'Aman',
-          ayush: 'Vish',
-          joel: 'Aziz',
-          praggya: 'Amish',
-          ruhaan: 'Aman'
+          amish: 'Amish'
         };
-        const key = (av || 'aman').toLowerCase().replace(/[^a-z0-9]/g, '');
-        return map[key] || (key ? key.charAt(0).toUpperCase() + key.slice(1) : 'Aman');
+        const key = (av || 'ayank').toLowerCase().replace(/[^a-z0-9]/g, '');
+        return map[key] || (key ? key.charAt(0).toUpperCase() + key.slice(1) : 'Ayank');
       },
 
       openCreateModal() {
         LobbyAssets.preload();
-        this.playerAvatar = this.playerAvatar || 'aman';
+        this.playerAvatar = this.playerAvatar || 'ayank';
         this.selectedAvatarForModal = this.playerAvatar;
         const savedName = localStorage.getItem('gtf_player_name');
         this.playerName = savedName || this.playerName || this.getAvatarDisplayName(this.playerAvatar);
@@ -19423,7 +19129,7 @@
 
       openJoinModal() {
         LobbyAssets.preload();
-        this.playerAvatar = this.playerAvatar || 'aman';
+        this.playerAvatar = this.playerAvatar || 'ayank';
         this.selectedAvatarForModal = this.playerAvatar;
         const savedName = localStorage.getItem('gtf_player_name');
         this.playerName = savedName || this.playerName || this.getAvatarDisplayName(this.playerAvatar);
@@ -19529,7 +19235,7 @@
         const parent = element.parentElement;
         parent.querySelectorAll('.mp-avatar-option').forEach(el => el.classList.remove('selected'));
         element.classList.add('selected');
-        const av = element.getAttribute('data-avatar') || 'aman';
+        const av = element.getAttribute('data-avatar') || 'ayank';
         this.selectedAvatarForModal = av;
         this.playerAvatar = av;
         const nameInput = modalType === 'host'
@@ -19572,7 +19278,7 @@
       confirmCreateRoom() {
         const nameInput = document.getElementById('hostPlayerNameInput');
         const typedName = (nameInput ? nameInput.value : '').trim();
-        this.playerAvatar = this.selectedAvatarForModal || this.playerAvatar || 'aman';
+        this.playerAvatar = this.selectedAvatarForModal || this.playerAvatar || 'ayank';
         this.playerName = typedName || this.getAvatarDisplayName(this.playerAvatar);
         this.isHost = true;
         this.roomCode = this.generateRoomCode();
@@ -19619,7 +19325,7 @@
         }
         const nameInput = document.getElementById('joinPlayerNameInput');
         const typedName = (nameInput ? nameInput.value : '').trim();
-        this.playerAvatar = this.selectedAvatarForModal || this.playerAvatar || 'aman';
+        this.playerAvatar = this.selectedAvatarForModal || this.playerAvatar || 'ayank';
         this.playerName = typedName || this.getAvatarDisplayName(this.playerAvatar);
         this.isHost = false;
         this.roomCode = code;
@@ -19732,11 +19438,7 @@
                         if (hfbHostOnly) hfbHostOnly.style.display = 'inline-flex';
                         const hfbLabel = document.getElementById('hfbLabel');
                         if (hfbLabel) hfbLabel.textContent = '👑 HOST CONTROLS:';
-                        if (session.introStartsAt) {
-                          this.isMatchActive = true;
-                          this.showMatchIntro(session.introStartsAt);
-                          this.broadcastMatchStart(this._introStartsAt);
-                        } else if (this.isMatchActive) {
+                        if (this.isMatchActive) {
                           UI.showScreen('gameScreen');
                           this.broadcastState('HOST_RECONNECTED');
                         } else {
@@ -20053,7 +19755,7 @@
                   existingPlayer.score = restoredScore;
                 }
               } else {
-                const av = (msg.avatar || 'aman').toLowerCase().replace(/[^a-z0-9]/g, '');
+                const av = (msg.avatar || 'ayank').toLowerCase().replace(/[^a-z0-9]/g, '');
                 const avConfig = (typeof AVATAR_MAP !== 'undefined' && AVATAR_MAP[av]) ? AVATAR_MAP[av] : { color: '#57c3e0' };
                 GS.players.push({
                   id: msg.playerId,
@@ -20084,8 +19786,7 @@
 
               this.sendEvent('REJOIN_SYNC_STATE', {
                 targetPlayerId: msg.playerId,
-                gameState: this._introStartsAt ? 'intro' : this.isMatchActive ? (this.isRoundFinished ? 'round_end' : 'playing') : 'lobby',
-                introStartsAt: this._introStartsAt,
+                gameState: this.isMatchActive ? (this.isRoundFinished ? 'round_end' : 'playing') : 'lobby',
                 roomCode: this.roomCode,
                 hostSettings: this.hostSettings,
                 players: GS.players,
@@ -20147,11 +19848,6 @@
             if (msg.currentPlayIndex !== undefined) this.currentPlayIndex = msg.currentPlayIndex;
             if (msg.currentRoundWinners) this.currentRoundWinners = msg.currentRoundWinners;
             if (msg.maskedHint) this.currentMaskedHint = msg.maskedHint;
-
-            if (msg.gameState === 'intro') {
-              this.handleRemoteGameStart({ ...msg, playlist: msg.currentPlaylist });
-              break;
-            }
 
             const isMatchState = (msg.gameState === 'playing' || msg.gameState === 'round_end');
             if (isMatchState) {
@@ -20364,8 +20060,7 @@
                 const remainingSeconds = Math.ceil(remainingMs / 1000);
                 this.sendEvent('REJOIN_SYNC_STATE', {
                   targetPlayerId: msg.id,
-                  gameState: this._introStartsAt ? 'intro' : (this.isRoundFinished ? 'round_end' : 'playing'),
-                  introStartsAt: this._introStartsAt,
+                  gameState: this.isRoundFinished ? 'round_end' : 'playing',
                   roomCode: this.roomCode,
                   hostSettings: this.hostSettings,
                   players: GS.players,
@@ -20721,10 +20416,10 @@
         return pool;
       },
 
-      startMatch({ showIntro = false } = {}) {
-        if (!this.isHost || this._introStartsAt) return;
+      startMatch() {
+        if (!this.isHost) return;
         const inLobby = document.getElementById('playerLobbyScreen').classList.contains('active');
-        if ((showIntro || inLobby) && !this.areLobbyAssetsReady()) return;
+        if (inLobby && !this.areLobbyAssetsReady()) return;
         if (this._hostSettingsSyncTimer) {
           clearTimeout(this._hostSettingsSyncTimer);
           this._hostSettingsSyncTimer = null;
@@ -20743,37 +20438,16 @@
           fastestGuessSeconds: null,
           roundStartTime: 0
         };
-        const introStartsAt = showIntro ? Date.now() + 750 : null;
-        this.broadcastMatchStart(introStartsAt);
-        if (introStartsAt) {
-          this.showMatchIntro(introStartsAt);
-        } else {
-          this.executeGameStart();
-        }
+        this.broadcastMatchStart();
+        this.executeGameStart();
       },
 
-      broadcastMatchStart(introStartsAt) {
+      broadcastMatchStart() {
         this.sendEvent('GAME_START_COUNTDOWN', {
           totalRounds: this.currentPlaylist.length,
           hostSettings: this.hostSettings,
           players: GS.players,
-          playlist: this.currentPlaylist,
-          introStartsAt
-        });
-      },
-
-      showMatchIntro(startsAt, hostId = this.playerId) {
-        if (this._introStartsAt) return;
-        const offset = this._clockSync?.hostId === hostId ? this._clockSync.offset : 0;
-        this._introStartsAt = startsAt;
-        HowToAnswerGuide.stop();
-        FrameDisplay.warmPlaylist(this.currentPlaylist);
-        this.saveActiveSession();
-        MatchIntro.show(startsAt - offset, () => {
-          if (!this.isHost) return false;
-          this._introStartsAt = null;
-          this.executeGameStart();
-          return true;
+          playlist: this.currentPlaylist
         });
       },
 
@@ -20788,12 +20462,6 @@
       },
 
       handleRemoteGameStart(msg) {
-        if (msg.introStartsAt) {
-          if (this.isHost || this._introStartsAt || !Number.isFinite(msg.introStartsAt) ||
-              msg.introStartsAt <= this._lastRoundMessageAt) return;
-          const offset = this._clockSync?.hostId === msg.senderId ? this._clockSync.offset : 0;
-          if (Date.now() + offset > msg.introStartsAt + MatchIntro.totalDurationMs) return;
-        }
         HowToAnswerGuide.stop();
         this.isMatchActive = true;
         this.isRoundFinished = false;
@@ -20802,15 +20470,11 @@
         GS.players = msg.players || GS.players;
         if (msg.playlist && msg.playlist.length > 0) {
           this.currentPlaylist = msg.playlist;
-          if (!msg.introStartsAt && typeof FrameDisplay !== 'undefined' && FrameDisplay.warmPlaylist) {
+          if (typeof FrameDisplay !== 'undefined' && FrameDisplay.warmPlaylist) {
             FrameDisplay.warmPlaylist(msg.playlist);
           }
         }
         this.currentPlayIndex = 0;
-        if (msg.introStartsAt) {
-          this.showMatchIntro(msg.introStartsAt, msg.senderId);
-          return;
-        }
         UI.showScreen('gameScreen');
         const ogp = document.getElementById('onlineGuessPanel'); if (ogp) ogp.classList.add('active');
         const hBar = document.getElementById('hostFloatingBar');
@@ -20853,9 +20517,7 @@
             });
             // Lobby self-heal: re-broadcast authoritative room state so any dropped
             // SYNC/SETTINGS message is corrected within one heartbeat (idempotent on clients).
-            if (this._introStartsAt) {
-              this.broadcastMatchStart(this._introStartsAt);
-            } else if (!this.isMatchActive && GS.players && GS.players.length > 1) {
+            if (!this.isMatchActive && GS.players && GS.players.length > 1) {
               this.broadcastState('LOBBY_RESYNC');
             }
           }
@@ -20972,7 +20634,6 @@
 
       becomeHost() {
         this.isHost = true;
-        if (this._introStartsAt && MatchIntro.run) this._introStartsAt = MatchIntro.run.localStartsAt;
         this._hostWarnActive = false;
         this.stopHostWatchdog();
         this.stopClientHeartbeat();
@@ -21017,7 +20678,7 @@
           newHostName: this.playerName,
           players: GS.players
         });
-        if (this.isMatchActive && !this._introStartsAt && !this.isPaused && !this._roundIntroTimer &&
+        if (this.isMatchActive && !this.isPaused && !this._roundIntroTimer &&
             this.currentRoundStartTime && !TC.deadline && GS.timeRemaining === 0) {
           this.scheduleRoundReveal();
         }
@@ -21068,7 +20729,6 @@
         }
         this.isHost = false;
         this.isMatchActive = false;
-        this._introStartsAt = null;
         this._clockSync = null;
         this._lastRoundMessageAt = 0;
         this._seenEvents.clear();
@@ -21284,7 +20944,6 @@
       handleRemoteRoundStart(msg) {
         this.clearRoundTimers();
         this.isPaused = false;
-        this._introStartsAt = null;
         this._lastRoundMessageAt = msg.timestamp || 0;
         this.isMatchActive = true;
         this.isRoundFinished = false;
@@ -22146,7 +21805,7 @@
       },
 
       openQrPopup(side = 'all') {
-        const useQrTrigger = window.matchMedia('(max-width: 1359px), (max-height: 890px)').matches;
+        const useQrTrigger = window.matchMedia('(max-width: 1090px), (max-height: 890px)').matches;
         if (side === 'left' || side === 'all') {
           const popup = document.getElementById('cwQrPopup');
           const trigger = document.getElementById('cwQrPillTrigger');
@@ -22159,7 +21818,7 @@
           if (popupRight) popupRight.classList.add('active');
           if (triggerRight) triggerRight.classList.remove('active');
         } else if (side === 'all' && useQrTrigger) {
-          // Keep the scoreboard and video clear until someone opens the QR code.
+          // Keep the scoreboard clean until someone opens the QR code.
           const popupRight = document.getElementById('cwQrPopupRight');
           const triggerRight = document.getElementById('cwQrPillTriggerRight');
           if (popupRight) popupRight.classList.remove('active');
@@ -22257,7 +21916,7 @@
         }
       },
 
-      resolveAvatar(p, fallbackKey = 'aman') {
+      resolveAvatar(p, fallbackKey = 'ayank') {
         if (p && p.avatarImg && (p.avatarImg.endsWith('.svg') || p.avatarImg.endsWith('.webp') || p.avatarImg.endsWith('.png'))) {
           return p.avatarImg;
         }
@@ -22270,7 +21929,7 @@
         if (typeof AVATAR_MAP !== 'undefined' && AVATAR_MAP[fbKey]) {
           return AVATAR_MAP[fbKey].img;
         }
-        return 'avvtar/aman.svg';
+        return 'avvtar/ayank.webp';
       },
 
       renderScoreboard(players) {
@@ -22421,43 +22080,15 @@
     };
 
     const UI = {
-      _vishPlaybackTimer: null,
-      updateWinnerVideo(isOpening, wasOpen) {
-        const video = document.getElementById('winnerVishVideo');
-        if (!video) return;
-        if (!isOpening && wasOpen) {
-          clearTimeout(this._vishPlaybackTimer);
-          this._vishPlaybackTimer = null;
-          video.pause();
-        } else if (isOpening && !wasOpen) {
-          video.preload = 'auto';
-          video.currentTime = 0;
-          video.muted = false;
-          const timer = setTimeout(() => {
-            if (!video.paused || video.currentTime > 0) return;
-            video.play().catch(error => {
-              if (error.name === 'NotAllowedError' && this._vishPlaybackTimer === timer) {
-                video.muted = true;
-                video.play().catch(() => {});
-              }
-            });
-          }, 2000);
-          this._vishPlaybackTimer = timer;
-        }
-      },
-
       showScreen(id) {
-        if (id !== 'matchIntroScreen' && MatchIntro.run) MatchIntro.stop();
         const winnerWasOpen = document.getElementById('winnerScreen')?.classList.contains('active');
         document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
         const el = document.getElementById(id);
         if (el) el.classList.add('active');
         if (id === 'winnerScreen' && !winnerWasOpen) el.scrollTop = 0;
-        this.updateWinnerVideo(id === 'winnerScreen', winnerWasOpen);
-        document.body.classList.toggle('in-match-intro', id === 'matchIntroScreen');
         document.body.classList.toggle('in-game-screen', id === 'gameScreen');
         if (id !== 'gameScreen') document.body.classList.remove('mobile-chat-open');
-        if (id === 'winnerScreen' || id === 'matchIntroScreen') {
+        if (id === 'winnerScreen') {
           document.body.style.overflow = 'hidden';
           document.documentElement.style.overflow = 'hidden';
         } else {
@@ -23591,7 +23222,7 @@
         const canvas = document.getElementById('championFrames');
         if (!canvas || canvas.tagName !== 'CANVAS') return;
         const ctx = canvas.getContext('2d');
-        const folder = playerFolder || 'avvtar/aman';
+        const folder = playerFolder || 'avvtar/ayank';
         const pad = n => String(n).padStart(4, '0');
         const MAX_FRAMES = 96;
         const FPS = 30;
@@ -23680,12 +23311,12 @@
           if (p && p.avatarImg && (p.avatarImg.endsWith('.svg') || p.avatarImg.endsWith('.webp') || p.avatarImg.endsWith('.png'))) {
             return p.avatarImg;
           }
-          const rawAv = (p && (p.avatar || (p.name && p.name.toLowerCase()))) || 'aman';
+          const rawAv = (p && (p.avatar || (p.name && p.name.toLowerCase()))) || 'ayank';
           const avKey = String(rawAv).toLowerCase().replace(/[^a-z0-9]/g, '');
           if (typeof AVATAR_MAP !== 'undefined' && AVATAR_MAP[avKey]) {
             return AVATAR_MAP[avKey].img;
           }
-          return 'avvtar/aman.svg';
+          return 'avvtar/ayank.webp';
         };
         const buildTrophies = (players) => {
           const count = players.length;

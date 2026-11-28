@@ -15,11 +15,11 @@ test('Verify Native Avatars on Game Screen', async ({ page }) => {
   // Verify renderAvatar output natively from the code
   const directOutputs = await page.evaluate(() => {
     return [
-      { name: 'Aman', avatar: 'aman' },
-      { name: 'Aziz', avatar: 'aziz' },
-      { name: 'Vish', avatar: 'vish' },
-      { name: 'Amish', avatar: 'amish' },
-      { name: 'Ayank', avatar: 'ayank' }
+      { name: 'Ayank', avatar: 'ayank' },
+      { name: 'Ayush', avatar: 'ayush' },
+      { name: 'Joel', avatar: 'joel' },
+      { name: 'Praggya', avatar: 'praggya' },
+      { name: 'Ruhaan', avatar: 'ruhaan' }
     ].map(p => ({
       player: p,
       rendered: renderAvatar(p, 'lb')
@@ -30,25 +30,28 @@ test('Verify Native Avatars on Game Screen', async ({ page }) => {
 
   for (const item of directOutputs) {
     expect(item.rendered).toContain('img src="avvtar/');
-    expect(item.rendered).toMatch(/\.(svg|webp)"/);
+    expect(item.rendered).toMatch(/\.webp"/);
   }
 
   // Navigate through flow to game screen
   await page.locator('.h-card-create').click();
-  await page.locator('#hostPlayerNameInput').fill('Aman');
-  await page.locator('#createRoomModal .mp-avatar-option[data-avatar="aman"]').click();
+  await page.locator('#hostPlayerNameInput').fill('Ayank');
+  await page.locator('#createRoomModal .mp-avatar-option[data-avatar="ayank"]').click();
   await page.locator('#createRoomModal .mp-btn-primary').click();
 
   // Add 4 players
   await page.evaluate(() => {
+    LobbyAssets.status = { ready: true, progress: 100, failed: false };
     GS.players = [
-      { id: 'p1', name: 'Aman', avatar: 'aman', score: 20, isHost: true, color: '#ff6b9d', loaded: true },
-      { id: 'p2', name: 'Amish', avatar: 'amish', score: 15, isHost: false, color: '#3b82f6', loaded: true },
-      { id: 'p3', name: 'Aziz', avatar: 'aziz', score: 10, isHost: false, color: '#84cc16', loaded: true },
-      { id: 'p4', name: 'Vish', avatar: 'vish', score: 5, isHost: false, color: '#facc15', loaded: true }
+      { id: MultiplayerEngine.playerId, name: 'Ayank', avatar: 'ayank', score: 20, isHost: true, color: '#ff6b9d', loaded: true, loadProgress: 100 },
+      { id: 'p2', name: 'Praggya', avatar: 'praggya', score: 15, isHost: false, color: '#3b82f6', loaded: true, loadProgress: 100 },
+      { id: 'p3', name: 'Joel', avatar: 'joel', score: 10, isHost: false, color: '#84cc16', loaded: true, loadProgress: 100 },
+      { id: 'p4', name: 'Ayush', avatar: 'ayush', score: 5, isHost: false, color: '#facc15', loaded: true, loadProgress: 100 }
     ];
+    PlayerLobby.render();
   });
 
+  await expect(page.locator('#lobbyStartBtn')).toBeEnabled({ timeout: 30000 });
   await page.locator('#lobbyStartBtn').click();
   await expect(page.locator('#gameScreen')).toBeVisible({ timeout: 40000 });
 
